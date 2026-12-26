@@ -44,8 +44,8 @@ import { CLUSTERS } from '../content/clusters';
 
   </div>
 
-  <div class="container">
-    <ul class="hero-stats intro" role="list" style="--d:0.45s">
+  <div class="container hero-stats-wrap">
+    <ul class="hero-stats snap-row intro" role="list" style="--d:0.45s">
       <li>
         <div class="stat-art dots" aria-hidden="true">
           <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><b>…</b><i class="rest"></i>
@@ -186,6 +186,7 @@ import { CLUSTERS } from '../content/clusters';
     font-size: var(--fs-xs);
     color: var(--text-3);
     letter-spacing: 0.06em;
+    text-wrap: balance;
   }
   .hero-copy .lead strong {
     color: var(--text);
@@ -301,8 +302,8 @@ import { CLUSTERS } from '../content/clusters';
   .words::after {
     content: '';
     position: absolute;
-    left: 14px;
-    right: 14px;
+    left: calc(50% - 40px);
+    width: 80px;
     top: 50%;
     height: 3px;
     margin-top: -1.5px;
@@ -429,30 +430,59 @@ import { CLUSTERS } from '../content/clusters';
     }
   }
 
-  @media (max-width: 900px) {
-    .hero-fade {
-      background: radial-gradient(500px 420px at 60% 16%, rgb(var(--green-rgb) / 0.14), transparent 70%);
-      z-index: -3;
+  /* Keep the text clear of the 3D network on small laptops. */
+  @media (min-width: 1101px) and (max-width: 1360px) {
+    .hero-copy .lead {
+      max-width: 500px;
     }
-    .scene-labels {
+  }
+  /* Phones and tablets: text first, then the 3D network, then the cards. */
+  @media (max-width: 1100px) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(var(--nav-h) + 28px);
+    }
+    .hero-scene {
+      position: relative;
+      inset: auto;
+      order: 1;
+      flex: none;
+      height: max(240px, min(84vw, 400px, 70svh));
+      margin-top: 20px;
+      background: radial-gradient(closest-side, rgb(var(--green-rgb) / 0.16), transparent);
+    }
+    /* No 3D on this device: do not leave an empty band. */
+    .hero-scene.no-webgl,
+    :global(html:not(.js)) .hero-scene {
       display: none;
     }
-    /* Draw only the band above the headline, not the whole tall hero. */
-    .hero-scene {
-      bottom: auto;
-      height: calc(var(--nav-h) + 30svh + 24px);
-      background: none;
+    .hero-stats-wrap {
+      order: 2;
     }
-    .hero {
-      padding-top: calc(var(--nav-h) + 30svh);
-    }
-    .hero-stats {
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 32px;
-    }
+    .hero-fade,
+    .scene-labels,
     .scroll-hint {
       display: none;
+    }
+    .hero-copy {
+      max-width: 720px;
+    }
+    .hero-stats {
+      margin-top: 20px;
+    }
+    .hero-stats li {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 12px;
+      padding: 14px 16px 18px;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero-stats li {
+      grid-template-columns: 96px 1fr;
+      align-content: center;
+      gap: 14px;
     }
   }
   @media (max-width: 520px) {
@@ -478,7 +508,10 @@ import { CLUSTERS } from '../content/clusters';
   async function boot() {
     if (!host || !canvas) return;
     const { NetworkScene, hasWebGL } = await import('../scripts/three/networkScene');
-    if (!hasWebGL()) return;
+    if (!hasWebGL()) {
+      host.classList.add('no-webgl');
+      return;
+    }
     try {
       new NetworkScene({
         canvas,
@@ -490,6 +523,7 @@ import { CLUSTERS } from '../content/clusters';
       });
       requestAnimationFrame(() => host.classList.add('is-ready'));
     } catch (error) {
+      host.classList.add('no-webgl');
       console.warn('3D scene unavailable', error);
     }
   }

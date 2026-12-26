@@ -549,6 +549,7 @@ const facts = [
       setFocus(value === 'all' || value === undefined ? null : Number(value));
       const card = cards.find((c) => c.dataset.clusterStep === value);
       if (swipe.matches && row && card) {
+        row.dispatchEvent(new Event('carousel:pause'));
         row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 20, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }
     });
