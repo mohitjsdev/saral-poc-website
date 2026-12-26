@@ -106,7 +106,8 @@ saral-website/
 │   ├── components/     one component per page section, plus ui/ primitives
 │   ├── layouts/        BaseLayout.astro: meta tags, Open Graph, JSON-LD, fonts
 │   ├── pages/          index, 404, robots.txt (built from PUBLIC_SITE_URL)
-│   ├── scripts/        motion.ts (smooth scroll, reveals) and three/networkScene.ts (3D network)
+│   ├── scripts/        motion.ts (smooth scroll, reveals), carousel.ts (card rows that slide on phones)
+│   │                   and three/networkScene.ts (3D network)
 │   └── styles/         tokens.css (colours, type, spacing) and global.css
 ├── public/             favicon, social card, touch icon, manifest, grain texture, _headers
 └── scripts/

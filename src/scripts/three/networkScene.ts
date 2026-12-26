@@ -643,23 +643,22 @@ export class NetworkScene {
     this.camera.aspect = aspect;
 
     if (layout === 'hero') {
-      if (aspect > 1.15) {
+      if (window.innerWidth > 1100 && aspect > 1.15) {
         // Wide screens: the network sits to the right of the headline.
         this.root.position.set(Math.min(4.1, 1.2 + aspect * 1.6), -0.2, 0);
         this.root.scale.setScalar(0.82);
         this.baseZ = 13.5;
       } else {
-        // Portrait: the network fills the band above the headline. The text
-        // starts at nav + 30svh (see Hero.astro), so place the network between
-        // the top of the canvas and that line, and fit its width to the screen.
+        // Phones and tablets: the canvas is a band below the headline (see
+        // Hero.astro). Fit the whole network inside it.
         const scale = 0.84;
         const halfTan = Math.tan((this.camera.fov * Math.PI) / 360);
         const halfWidth = 4.1 * scale * 1.06;
         const topExtent = 4.55 * scale; // top cluster, from the core
         const bottomRatio = 0.8; // device extent below the core, relative to topExtent
-        const topPx = 30;
-        const bottomPx = 72 + window.innerHeight * 0.3 - 34;
-        const corePx = Math.min(h * 0.62, (bottomPx + bottomRatio * topPx) / (1 + bottomRatio));
+        const topPx = 6;
+        const bottomPx = h - 32;
+        const corePx = (bottomPx + bottomRatio * topPx) / (1 + bottomRatio);
         const fitWidth = halfWidth / (halfTan * aspect);
         const fitHeight = (topExtent * h) / (2 * Math.max(60, corePx - topPx) * halfTan);
         this.baseZ = Math.max(11, fitWidth, fitHeight);
@@ -670,6 +669,12 @@ export class NetworkScene {
     } else {
       this.root.position.set(0, 0.25, 0);
       this.baseZ = Math.max(11.6, 12.2 / aspect);
+      if (window.innerWidth <= 960) {
+        // Stacked layout: leave 40px above the top cluster for its label.
+        const topLabel = 5.3; // its height above the core, in scene units
+        const halfTan = Math.tan((this.camera.fov * Math.PI) / 360);
+        this.baseZ = Math.max(this.baseZ, (topLabel * h) / ((h - 80) * halfTan));
+      }
     }
     this.camPos.set(0, 0, this.baseZ);
     this.camPosTarget.copy(this.camPos);

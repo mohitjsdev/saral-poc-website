@@ -44,7 +44,14 @@ const first = THREATS[0];
     </div>
 
     <div class="sim glass" data-sim>
-      <div class="sim-tabs" role="tablist" aria-label="Attack scenarios" aria-orientation="vertical">
+      <div
+        class="sim-tabs"
+        role="tablist"
+        aria-label="Attack scenarios"
+        aria-orientation="vertical"
+        data-slide
+        data-slide-watch=".sim-viz"
+        data-slide-ms="5000">
         {
           THREATS.map((t, i) => (
             <button
@@ -542,19 +549,44 @@ const first = THREATS[0];
       grid-template-columns: 1fr;
     }
     .sim-tabs {
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(220px, 1fr);
-      overflow-x: auto;
-      overflow-y: hidden;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-height: none;
       border-right: 0;
       border-bottom: 1px solid var(--line);
-      scroll-snap-type: x mandatory;
-    }
-    .sim-tabs button {
-      scroll-snap-align: start;
     }
   }
   @media (max-width: 760px) {
+    /* One scenario at a time; carousel.ts slides them. */
+    .sim-tabs {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      gap: 10px;
+      padding: 14px 14px 0;
+      overflow: auto hidden;
+      border-bottom: 0;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 14px;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .sim-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .sim-tabs button {
+      min-height: 68px;
+      border-color: var(--line);
+      font-size: 0.98rem;
+      scroll-snap-align: start;
+    }
+    .sim-tabs button[aria-selected='true'] {
+      border-color: rgb(var(--green-rgb) / 0.45);
+      background: rgb(var(--green-rgb) / 0.08);
+    }
+    .sim > :global(.snap-controls) {
+      border-bottom: 1px solid var(--line);
+      background: rgb(var(--sunk-rgb) / 0.45);
+    }
     .two-locks {
       grid-template-columns: 1fr;
     }
@@ -597,13 +629,14 @@ const first = THREATS[0];
 </style>
 
 <script>
-  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { gsap, prefersReducedMotion, ScrollTrigger } from '../scripts/motion';
   import { THREATS } from '../content/threats';
   import { CLUSTERS } from '../content/clusters';
   import { DOTS, DOTS_ACTING } from '../content/illustration';
 
   const sim = document.querySelector<HTMLElement>('[data-sim]');
   if (sim) {
+    const strip = sim.querySelector<HTMLElement>('[role="tablist"]');
     const tabs = Array.from(sim.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const viz = sim.querySelector<SVGSVGElement>('[data-viz]');
     const lockA = sim.querySelector<HTMLElement>('[data-lock="a"]');
@@ -618,9 +651,12 @@ const first = THREATS[0];
       if (text) text.textContent = open ? (forced ? 'Forced open' : 'Opened') : 'Holding';
     };
 
+    let shown = '';
+    let height = 0;
     const select = (id: string, focus = false) => {
       const threat = THREATS.find((t) => t.id === id);
-      if (!threat || !viz) return;
+      if (!threat || !viz || id === shown) return;
+      shown = id;
 
       tabs.forEach((tab) => {
         const active = tab.dataset.threat === id;
@@ -672,10 +708,18 @@ const first = THREATS[0];
         }
         if (outcome) gsap.fromTo(outcome, { scale: 0.92 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' });
       }
+
+      // A longer or shorter answer moves everything below: re-measure once scrolling stops.
+      if (height && height !== sim.offsetHeight) ScrollTrigger.refresh(true);
+      height = sim.offsetHeight;
     };
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(tab.dataset.threat || ''));
+      tab.addEventListener('click', () => {
+        select(tab.dataset.threat || '');
+        // Phones: bring a half-visible scenario fully into view.
+        if (strip) strip.scrollTo({ left: tab.offsetLeft - tabs[0].offsetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
       tab.addEventListener('keydown', (e) => {
         let next = -1;
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -688,6 +732,9 @@ const first = THREATS[0];
         }
       });
     });
+
+    // Phones: sliding to a scenario selects it.
+    strip?.addEventListener('carousel:change', (e) => select(THREATS[(e as CustomEvent<number>).detail].id));
 
     select(THREATS[0].id);
   }

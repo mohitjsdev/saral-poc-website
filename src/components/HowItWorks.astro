@@ -411,6 +411,10 @@ const arcs = CLUSTERS.map((c, i) => {
   }
   /* Phones: swipe through the steps below the diagram. */
   @media (max-width: 760px) {
+    /* Small screen, small labels: keep the parts of other steps readable. */
+    g[data-on]:not(.on) {
+      opacity: 0.45;
+    }
     .how-stage-wrap {
       position: static;
       min-width: 0;

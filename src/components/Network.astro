@@ -33,7 +33,7 @@ const facts = [
               </span>
             ))
           }
-          <span class="scene-label core" data-anchor="core">Share 1 = F + P + R</span>
+          <span class="scene-label core" data-anchor="core">Share 1<span class="core-sum">= F + P + R</span></span>
           <span class="scene-label" data-anchor="device" style="--c:var(--c-device)"><i /> Your device · Share 2</span>
         </div>
         <div class="node-tip" data-node-tip hidden></div>
@@ -476,6 +476,10 @@ const facts = [
       height: min(72svh, 118vw);
       min-height: 340px;
     }
+    /* It would cover the top label, and touch screens cannot hover. */
+    .explorer-hint {
+      display: none;
+    }
     .network-steps {
       padding-block: 0;
       gap: 18px;
@@ -492,6 +496,11 @@ const facts = [
     .engine-card {
       gap: 14px;
     }
+    /* Cards in the row share one height: keep the chips at the bottom. */
+    .cluster-card {
+      grid-template-rows: auto auto 1fr auto auto;
+      align-content: stretch;
+    }
     .summary,
     .duties li {
       font-size: 0.92rem;
@@ -503,8 +512,20 @@ const facts = [
     .engine-card {
       padding: 22px;
     }
-    .explorer-hint {
+    .core-sum {
       display: none;
+    }
+    .engine {
+      padding: 14px 0 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+    }
+    .engine ul {
+      gap: 6px;
+      padding-left: 0;
+      line-height: 1.45;
     }
     .explorer-controls {
       gap: 2px;
@@ -549,6 +570,7 @@ const facts = [
       setFocus(value === 'all' || value === undefined ? null : Number(value));
       const card = cards.find((c) => c.dataset.clusterStep === value);
       if (swipe.matches && row && card) {
+        row.dispatchEvent(new Event('carousel:pause'));
         row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 20, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }
     });

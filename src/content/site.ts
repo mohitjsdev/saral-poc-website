@@ -17,5 +17,3 @@ export const NAV_LINKS = [
   { href: '#quantum', label: 'Quantum' },
   { href: '#faq', label: 'FAQ' },
 ];
-
-export const NETWORKS = ['MST Mainnet', 'Ethereum', 'BNB Smart Chain'];

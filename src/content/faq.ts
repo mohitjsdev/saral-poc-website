@@ -58,11 +58,11 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'Is Saral quantum-safe?',
-    a: 'Partly, and we’ll be precise. The threshold secret sharing that protects your key pieces is information-theoretically secure, so quantum computers can’t shortcut it. Hybrid post-quantum TLS and post-quantum share encryption are what we’re building next. On-chain signatures on MST, Ethereum and BNB Chain use ECDSA, which depends on the chains adopting post-quantum accounts.',
+    a: 'Partly, and we’ll be precise. The threshold secret sharing that protects your key pieces is information-theoretically secure, so quantum computers can’t shortcut it. Hybrid post-quantum TLS and post-quantum share encryption are what we’re building next. On-chain signatures use ECDSA, and replacing it depends on each blockchain adopting post-quantum accounts.',
   },
   {
-    q: 'Which networks does Saral support?',
-    a: 'MST Mainnet by default, plus Ethereum and BNB Smart Chain, with their testnets for developers.',
+    q: 'Is Saral a multi-chain wallet?',
+    a: 'Yes. Saral works with EVM-compatible blockchains, and your address is the same on all of them. A few are ready when you open your wallet. You can add more in Settings with the chain’s RPC address. Blockchains that are not EVM-compatible are not supported.',
   },
   {
     q: 'What happens if Saral’s nodes go offline?',

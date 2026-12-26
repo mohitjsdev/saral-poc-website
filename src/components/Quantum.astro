@@ -78,7 +78,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
         <h3 class="h3">Algorithm by algorithm</h3>
         <p>What does each job, and what a large quantum computer could do to it.</p>
       </header>
-      <ul role="list">
+      <ul class="snap-row" role="list">
         {
           ALGORITHMS.map((a) => (
             <li class={`tone-${a.tone}`}>
@@ -113,7 +113,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       }
     </ol>
 
-    <div class="q-cols snap-row extra" data-reveal-stagger>
+    <div class="q-cols snap-row" data-reveal-stagger>
       {
         QUANTUM_COLUMNS.map((col) => (
           <article class={`q-col tone-${col.tone}`}>
@@ -133,7 +133,6 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
         ))
       }
     </div>
-    <button class="btn btn-ghost show-all" type="button" data-show-all="quantum">Show the details</button>
   </div>
 </section>
 
@@ -389,31 +388,40 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     color: var(--text-2);
   }
 
-  .show-all {
-    display: none;
-  }
   @media (max-width: 760px) {
-    /* Beats the .snap-row display in global.css. */
-    :global(.js) .quantum:not(.is-open) .extra.extra.extra {
-      display: none;
-    }
-    :global(.js) .quantum:not(.is-open) .show-all {
-      display: flex;
-      width: 100%;
-      margin-top: 24px;
-    }
     .q-cols {
       margin-top: 24px;
     }
+    /* One sliding card per algorithm instead of a table. */
+    .shield {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    .shield header {
+      padding: 0 0 14px;
+    }
     .shield li {
       grid-template-columns: 40px minmax(0, 1fr);
-      gap: 8px 14px;
-      padding: 16px 18px;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px 14px;
+      padding: 20px;
+      border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line));
+      border-radius: var(--r-lg);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 8%, transparent), transparent 60%), var(--card);
     }
     .shield li p,
     .alg-status {
-      grid-column: 2;
+      grid-column: 1 / -1;
       justify-self: start;
+    }
+    .shield li p {
+      font-size: 0.95rem;
+    }
+    .shield .alg-note {
+      padding: 6px 0 0;
+      border-top: 0;
     }
     .road {
       grid-template-columns: 1fr;

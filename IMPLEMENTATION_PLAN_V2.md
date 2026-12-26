@@ -30,11 +30,11 @@ Measured on the built site at widths of 320, 414, 768 and 1024 px.
 
 ## Phase 1: mobile and responsive
 
-- **Hero:** fix the 3D framing on phones, so circles stay round and the device dot does not overlap a cluster. Use less empty space above the headline.
+- **Hero:** fix the 3D framing on phones, so circles stay round and the device dot does not overlap a cluster. The network sits centred under the headline.
 - **Diagrams:** give Signing, How it works, Security and Your key a phone layout with their own positions. No diagram text below 11 px.
 - **Network:** show the three clusters as swipeable cards on phones instead of three long stacked cards.
-- **Compare:** use the card layout up to 900 px. Collapse rows on phones.
-- **FAQ:** show the top 6 questions first, with a "Show all" button.
+- **Compare:** use the card layout up to 900 px. On phones the cards slide on their own.
+- **FAQ:** list every question. Nothing is hidden behind a button.
 - **Touch:** every button and link at least 44 px high. The mobile menu gets the theme switch.
 
 Done when: no cut-off content at 320, 360, 390, 414, 768, 1024 and 1440 px, no diagram text below 11 px, and the 414 px page is at least 30% shorter.

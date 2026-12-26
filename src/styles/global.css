@@ -346,6 +346,11 @@ html.lenis body {
   justify-items: center;
 }
 
+/* Dots and pause button under a sliding card row (built by carousel.ts) */
+.snap-controls {
+  display: none;
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
   .lead {
@@ -371,6 +376,42 @@ html.lenis body {
     flex: 0 0 86%;
     min-width: 0;
     scroll-snap-align: start;
+  }
+
+  .snap-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .snap-dots {
+    display: flex;
+    gap: 7px;
+  }
+  .snap-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--line-strong);
+    transition:
+      width 0.3s var(--ease-out),
+      background-color 0.3s;
+  }
+  .snap-dots i.on {
+    width: 22px;
+    background: var(--brand-400);
+  }
+  .snap-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-2);
   }
 
   /* Glows are expensive to repaint on phones. */

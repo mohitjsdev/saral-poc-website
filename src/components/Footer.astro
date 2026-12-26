@@ -1,6 +1,6 @@
 ---
 import Logo from './ui/Logo.astro';
-import { NETWORKS, SITE } from '../content/site';
+import { SITE } from '../content/site';
 
 const year = new Date().getFullYear();
 const columns = [
@@ -31,9 +31,6 @@ const columns = [
       <div class="footer-brand">
         <Logo size={34} />
         <p>The wallet whose key is never in one place. Your device plus independent clusters of nodes.</p>
-        <div class="nets">
-          {NETWORKS.map((n) => <span class="chip">{n}</span>)}
-        </div>
       </div>
       {
         columns.map((col) => (
@@ -80,11 +77,6 @@ const columns = [
   .footer-brand p {
     color: var(--text-2);
     font-size: 0.95rem;
-  }
-  .nets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
   }
   .footer-col h2 {
     margin: 0 0 14px;

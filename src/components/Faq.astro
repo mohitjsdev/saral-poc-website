@@ -18,10 +18,10 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
 
     <div class="faq-grid">
       {
-        columns.map((col, c) => (
+        columns.map((col) => (
           <div class="faq-col" data-reveal-stagger>
-            {col.map((item, i) => (
-              <details class:list={['faq-item', { extra: c * half + i >= 6 }]}>
+            {col.map((item) => (
+              <details class="faq-item">
                 <summary>
                   <span>{item.q}</span>
                   <span class="faq-icon" aria-hidden="true" />
@@ -35,7 +35,6 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
         ))
       }
     </div>
-    <button class="btn btn-ghost show-all" type="button" data-show-all="faq">Show all questions</button>
   </div>
 </section>
 
@@ -118,19 +117,7 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
     }
   }
 
-  .show-all {
-    display: none;
-  }
-
   @media (max-width: 860px) {
-    :global(.js) .faq:not(.is-open) .extra {
-      display: none;
-    }
-    :global(.js) .faq:not(.is-open) .show-all {
-      display: flex;
-      width: 100%;
-      margin-top: 14px;
-    }
     .faq-grid {
       grid-template-columns: 1fr;
     }
