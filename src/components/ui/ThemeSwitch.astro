@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+
+/** Light / dark / system switch. Works with public/theme.js. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const options = [
+  { value: 'system', label: 'System theme', icon: 'monitor' },
+  { value: 'light', label: 'Light theme', icon: 'sun' },
+  { value: 'dark', label: 'Dark theme', icon: 'moon' },
+];
+---
+
+<div class:list={['theme-switch', className]} role="group" aria-label="Theme">
+  {
+    options.map((o) => (
+      <button type="button" data-theme-set={o.value} aria-label={o.label} title={o.label} aria-pressed={o.value === 'dark' ? 'true' : 'false'}>
+        <Icon name={o.icon} size={17} />
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .theme-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: rgb(var(--ink-rgb) / 0.04);
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-3);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  button[aria-pressed='true'] {
+    color: var(--brand-400);
+    background: rgb(var(--green-rgb) / 0.14);
+  }
+  @media (max-width: 1020px) {
+    button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>

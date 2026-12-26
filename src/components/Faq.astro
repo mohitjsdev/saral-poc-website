@@ -18,10 +18,10 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
 
     <div class="faq-grid">
       {
-        columns.map((col) => (
+        columns.map((col, c) => (
           <div class="faq-col" data-reveal-stagger>
-            {col.map((item) => (
-              <details class="faq-item">
+            {col.map((item, i) => (
+              <details class:list={['faq-item', { extra: c * half + i >= 6 }]}>
                 <summary>
                   <span>{item.q}</span>
                   <span class="faq-icon" aria-hidden="true" />
@@ -35,6 +35,7 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
         ))
       }
     </div>
+    <button class="btn btn-ghost show-all" type="button" data-show-all="faq">Show all questions</button>
   </div>
 </section>
 
@@ -52,14 +53,14 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
   .faq-item {
     border-radius: var(--r-md);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.025);
+    background: var(--card);
     transition:
       border-color 0.3s,
       background-color 0.3s;
   }
   .faq-item[open] {
-    border-color: rgba(61, 220, 151, 0.35);
-    background: rgba(61, 220, 151, 0.05);
+    border-color: rgb(var(--green-rgb) / 0.35);
+    background: rgb(var(--green-rgb) / 0.05);
   }
   summary {
     display: flex;
@@ -117,7 +118,19 @@ const columns = [FAQS.slice(0, half), FAQS.slice(half)];
     }
   }
 
+  .show-all {
+    display: none;
+  }
+
   @media (max-width: 860px) {
+    :global(.js) .faq:not(.is-open) .extra {
+      display: none;
+    }
+    :global(.js) .faq:not(.is-open) .show-all {
+      display: flex;
+      width: 100%;
+      margin-top: 14px;
+    }
     .faq-grid {
       grid-template-columns: 1fr;
     }

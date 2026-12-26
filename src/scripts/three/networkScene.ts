@@ -1,7 +1,7 @@
 /**
  * NetworkScene: the Saral network in 3D.
  *
- * 15 nodes in 3 clusters (Foundation, Public, Private) around a crystal core
+ * The clusters (Foundation, Public, Private) with an illustrative number of nodes, around a crystal core
  * wrapped by the F/P/R ring (Share 1 = F + P + R), plus "your device".
  * Share packets flow from the clusters and the device into the core, and
  * nodes chatter inside each cluster (DKG). The full key is never drawn: the
@@ -19,12 +19,16 @@ import {
   EdgesGeometry,
   Group,
   IcosahedronGeometry,
+  InstancedMesh,
   Line,
   LineBasicMaterial,
   LineLoop,
   LineSegments,
+  Material,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
+  NormalBlending,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -38,6 +42,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { DOTS } from '../../content/illustration';
 
 export interface SceneCluster {
   id: string;
@@ -56,8 +61,6 @@ export interface NetworkSceneOptions {
   host: HTMLElement;
   clusters: SceneCluster[];
   layout: 'hero' | 'explorer';
-  deviceColor?: string;
-  coreColor?: string;
   labels?: HTMLElement | null;
   reducedMotion?: boolean;
   onNodeHover?: (hit: NodeHit | null, screen: { x: number; y: number } | null) => void;
@@ -65,7 +68,7 @@ export interface NetworkSceneOptions {
 
 interface ClusterMats {
   node: MeshBasicMaterial;
-  glow: SpriteMaterial;
+  glow: PointsMaterial;
   mesh: LineBasicMaterial;
   ring: LineBasicMaterial;
   link: LineBasicMaterial;
@@ -83,6 +86,7 @@ interface Particle {
 }
 
 const TAU = Math.PI * 2;
+const GLOW_SIZE = 0.85;
 
 function glowTexture(stops: [number, string][]): CanvasTexture {
   const size = 128;
@@ -118,6 +122,12 @@ function arcPoints(radius: number, a0: number, a1: number, segments = 48): Vecto
   return pts;
 }
 
+/** Resolve a `var(--token)` colour for the current theme. */
+function cssColor(value: string): string {
+  const name = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+  return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : value;
+}
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export class NetworkScene {
@@ -144,8 +154,10 @@ export class NetworkScene {
   private readonly clusterMats: ClusterMats[] = [];
   private readonly clusterCenters: Vector3[] = [];
   private readonly nodeLocal: Vector3[][] = [];
-  private readonly nodeMeshes: Mesh[][] = [];
-  private readonly nodeGlows: Sprite[][] = [];
+  /** One instanced mesh per cluster: all its nodes in a single draw call. */
+  private readonly nodeMeshes: InstancedMesh[] = [];
+  private readonly nodeOffsets: Vector3[][] = [];
+  private readonly matrix = new Matrix4();
   private readonly hitMeshes: Mesh[] = [];
   private readonly curves: QuadraticBezierCurve3[] = [];
 
@@ -184,7 +196,15 @@ export class NetworkScene {
   /** Half-sizes of the HTML labels, measured once and reset on resize. */
   private readonly labelHalf: Map<string, [number, number]> = new Map();
   private readonly observers: (IntersectionObserver | ResizeObserver)[] = [];
-  private readonly isSmall: boolean;
+  private isSmall: boolean;
+  /** Materials that glow (additive) in the dark theme. */
+  private readonly glowing: Material[] = [];
+  private readonly themed: { color: Color; token: string }[] = [];
+  /** Opacity factors: light mode needs softer halos and stronger lines. */
+  private frames = 0;
+  private frameTime = 0;
+  private halo = 1;
+  private lines = 1;
 
   constructor(opts: NetworkSceneOptions) {
     this.opts = opts;
@@ -197,7 +217,7 @@ export class NetworkScene {
       powerPreference: 'high-performance',
     });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isSmall ? 1.75 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isSmall ? 1.5 : 2));
 
     const glow = glowTexture([
       [0, 'rgba(255,255,255,1)'],
@@ -214,7 +234,7 @@ export class NetworkScene {
     this.scene.add(this.tilt);
     this.tilt.add(this.root);
 
-    const coreColor = new Color(opts.coreColor ?? '#3DDC97');
+    const coreColor = new Color(cssColor('var(--scene-core)'));
 
     // ---- Core: hollow shell + crystal + F/P/R ring -------------------------
     const shellMat = new MeshBasicMaterial({
@@ -230,9 +250,9 @@ export class NetworkScene {
     this.coreMats.push({ mat: shellMat, base: 0.2 });
 
     const crystalGeo = new IcosahedronGeometry(0.46, 0);
-    const crystalFill = new MeshBasicMaterial({ color: '#04140c', transparent: true, opacity: 0.85 });
+    const crystalFill = new MeshBasicMaterial({ color: cssColor('var(--scene-fill)'), transparent: true, opacity: 0.85 });
     const crystalEdgeMat = new LineBasicMaterial({
-      color: '#CBE2D6',
+      color: cssColor('var(--scene-edge)'),
       transparent: true,
       opacity: 0.95,
       blending: AdditiveBlending,
@@ -263,7 +283,7 @@ export class NetworkScene {
       const start = Math.PI / 2 + (i * TAU) / 3 - TAU / 6 + gap;
       const end = start + TAU / 3 - gap * 2;
       const arcMat = new LineBasicMaterial({
-        color: cluster.color,
+        color: cssColor(cluster.color),
         transparent: true,
         opacity: 0.95,
         blending: AdditiveBlending,
@@ -277,7 +297,7 @@ export class NetworkScene {
     this.core.add(this.fprRing);
 
     const orbitMat = new LineBasicMaterial({
-      color: '#CBE2D6',
+      color: cssColor('var(--scene-edge)'),
       transparent: true,
       opacity: 0.12,
       blending: AdditiveBlending,
@@ -292,7 +312,7 @@ export class NetworkScene {
     this.root.add(this.core);
 
     // ---- Clusters ------------------------------------------------------------
-    const nodeGeo = new IcosahedronGeometry(0.11, 2);
+    const nodeGeo = new IcosahedronGeometry(0.11, this.isSmall ? 1 : 2);
     const hitGeo = new IcosahedronGeometry(0.34, 1);
     const hitMat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
     const R = 3.3;
@@ -307,11 +327,12 @@ export class NetworkScene {
       this.root.add(group);
       this.clusterGroups.push(group);
 
-      const color = new Color(cluster.color);
+      const color = new Color(cssColor(cluster.color));
       const mats: ClusterMats = {
         node: new MeshBasicMaterial({ color, transparent: true, opacity: 1 }),
-        glow: new SpriteMaterial({
+        glow: new PointsMaterial({
           map: glow,
+          size: GLOW_SIZE,
           color,
           transparent: true,
           opacity: 0.9,
@@ -325,23 +346,13 @@ export class NetworkScene {
       this.clusterMats.push(mats);
 
       const local: Vector3[] = [];
-      const meshes: Mesh[] = [];
-      const glows: Sprite[] = [];
-      for (let ni = 0; ni < 5; ni++) {
-        const a = Math.PI / 2 + (ni * TAU) / 5 + ci * 0.35;
+      const offsets: Vector3[] = [];
+      for (let ni = 0; ni < DOTS; ni++) {
+        const a = Math.PI / 2 + (ni * TAU) / DOTS + ci * 0.35;
         const offset = new Vector3(Math.cos(a) * 1.0, Math.sin(a) * 1.0, Math.sin(ni * 1.7 + ci * 2.1) * 0.45);
         local.push(center.clone().add(offset));
 
-        const node = new Mesh(nodeGeo, mats.node);
-        node.position.copy(offset);
-        group.add(node);
-        meshes.push(node);
-
-        const g = new Sprite(mats.glow);
-        g.position.copy(offset);
-        g.scale.setScalar(0.85);
-        group.add(g);
-        glows.push(g);
+        offsets.push(offset);
 
         if (opts.layout === 'explorer') {
           const hit = new Mesh(hitGeo, hitMat);
@@ -352,15 +363,19 @@ export class NetworkScene {
         }
       }
       this.nodeLocal.push(local);
-      this.nodeMeshes.push(meshes);
-      this.nodeGlows.push(glows);
+      this.nodeOffsets.push(offsets);
+      const nodes = new InstancedMesh(nodeGeo, mats.node, DOTS);
+      nodes.frustumCulled = false;
+      group.add(nodes);
+      this.nodeMeshes.push(nodes);
+      group.add(new Points(new BufferGeometry().setFromPoints(offsets), mats.glow));
 
       // Full mesh inside the cluster: every node talks to every node (DKG).
       const seg: number[] = [];
-      for (let a = 0; a < 5; a++) {
-        for (let b = a + 1; b < 5; b++) {
-          const pa = meshes[a].position;
-          const pb = meshes[b].position;
+      for (let a = 0; a < DOTS; a++) {
+        for (let b = a + 1; b < DOTS; b++) {
+          const pa = offsets[a];
+          const pb = offsets[b];
           seg.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
         }
       }
@@ -379,7 +394,7 @@ export class NetworkScene {
     });
 
     // ---- Your device (Share 2) ----------------------------------------------
-    const deviceColor = new Color(opts.deviceColor ?? '#F2FBF6');
+    const deviceColor = new Color(cssColor('var(--c-device)'));
     this.deviceGroup.position.set(0, -3.05, 1.9);
     this.deviceMat = new MeshBasicMaterial({ color: deviceColor, transparent: true, opacity: 1 });
     const device = new Mesh(new IcosahedronGeometry(0.17, 2), this.deviceMat);
@@ -408,22 +423,22 @@ export class NetworkScene {
     const perCluster = this.isSmall ? 7 : 11;
     const chatterPerCluster = this.isSmall ? 4 : 6;
     opts.clusters.forEach((cluster, ci) => {
-      const color = new Color(cluster.color);
+      const color = new Color(cssColor(cluster.color));
       for (let k = 0; k < perCluster; k++) {
         this.particles.push({ kind: 'flow', path: ci, cluster: ci, from: 0, to: 0, t: Math.random(), speed: 0.1 + Math.random() * 0.16, color });
       }
       for (let k = 0; k < chatterPerCluster; k++) {
-        const from = Math.floor(Math.random() * 5);
-        this.particles.push({ kind: 'chatter', path: -1, cluster: ci, from, to: (from + 1 + Math.floor(Math.random() * 4)) % 5, t: Math.random(), speed: 0.45 + Math.random() * 0.5, color });
+        const from = Math.floor(Math.random() * DOTS);
+        this.particles.push({ kind: 'chatter', path: -1, cluster: ci, from, to: (from + 1 + Math.floor(Math.random() * (DOTS - 1))) % DOTS, t: Math.random(), speed: 0.45 + Math.random() * 0.5, color });
       }
     });
     for (let k = 0; k < (this.isSmall ? 5 : 8); k++) {
       this.particles.push({ kind: 'flow', path: 3, cluster: -1, from: 0, to: 0, t: Math.random(), speed: 0.12 + Math.random() * 0.12, color: deviceColor });
     }
     this.particlePos = new Float32Array(this.particles.length * 3);
-    this.particleCol = new Float32Array(this.particles.length * 3);
+    this.particleCol = new Float32Array(this.particles.length * 4);
     this.particleGeo.setAttribute('position', new BufferAttribute(this.particlePos, 3));
-    this.particleGeo.setAttribute('color', new BufferAttribute(this.particleCol, 3));
+    this.particleGeo.setAttribute('color', new BufferAttribute(this.particleCol, 4));
     const packets = new Points(
       this.particleGeo,
       new PointsMaterial({
@@ -458,7 +473,7 @@ export class NetworkScene {
       new PointsMaterial({
         size: 0.05,
         map: dot,
-        color: '#9FE8C4',
+        color: cssColor('var(--scene-dust)'),
         transparent: true,
         opacity: 0.55,
         depthWrite: false,
@@ -473,8 +488,50 @@ export class NetworkScene {
       this.labelEls.set(el.dataset.anchor || '', el);
     });
 
+    this.collectThemed(shellMat.color, crystalFill.color, crystalEdgeMat.color, orbitMat.color);
+    this.applyTheme();
     this.bindEvents();
     this.resize();
+  }
+
+  /** Remember every colour with its token, so the scene can switch theme live. */
+  private collectThemed(core: Color, fill: Color, edge: Color, orbit: Color) {
+    const add = (color: Color, token: string) => this.themed.push({ color, token });
+    add(core, 'var(--scene-core)');
+    add(fill, 'var(--scene-fill)');
+    add(edge, 'var(--scene-edge)');
+    add(orbit, 'var(--scene-edge)');
+    add((this.coreGlow.material as SpriteMaterial).color, 'var(--scene-core)');
+    add((this.dust.material as PointsMaterial).color, 'var(--scene-dust)');
+    this.fprRing.children.forEach((line, i) => {
+      const cluster = this.opts.clusters[Math.floor(i / (this.fprRing.children.length / this.opts.clusters.length))];
+      add(((line as Line).material as LineBasicMaterial).color, cluster.color);
+    });
+    this.clusterMats.forEach((mats, ci) => {
+      Object.values(mats).forEach((mat) => add((mat as LineBasicMaterial).color, this.opts.clusters[ci].color));
+    });
+    this.deviceGroup.children.forEach((child) => add(((child as Mesh).material as MeshBasicMaterial).color, 'var(--c-device)'));
+    add(this.deviceLinkMat.color, 'var(--c-device)');
+    const packetColors = new Map<Color, string>();
+    this.particles.forEach((p) => packetColors.set(p.color, p.cluster < 0 ? 'var(--c-device)' : this.opts.clusters[p.cluster].color));
+    packetColors.forEach((token, color) => add(color, token));
+
+    this.scene.traverse((object) => {
+      const mat = (object as Mesh).material as Material | undefined;
+      if (mat?.blending === AdditiveBlending && !this.glowing.includes(mat)) this.glowing.push(mat);
+    });
+  }
+
+  /** Additive light is invisible on a pale page, so light mode blends normally. */
+  private applyTheme() {
+    const light = document.documentElement.dataset.theme === 'light';
+    this.halo = light ? 0.4 : 1;
+    this.lines = light ? 1.7 : 1;
+    this.themed.forEach(({ color, token }) => color.set(cssColor(token)));
+    this.glowing.forEach((mat) => {
+      mat.blending = light ? NormalBlending : AdditiveBlending;
+      mat.needsUpdate = true;
+    });
   }
 
   /** Dim every cluster except `index` and fly the camera to it. `null` shows all. */
@@ -509,6 +566,11 @@ export class NetworkScene {
     ro.observe(host);
     this.observers.push(ro);
 
+    window.addEventListener('saral:theme', () => {
+      this.applyTheme();
+      if (!this.running) this.renderFrame(0);
+    });
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.stop();
       else if (this.visible) this.start();
@@ -517,6 +579,7 @@ export class NetworkScene {
     const target: HTMLElement | Window = layout === 'hero' ? window : host;
     target.addEventListener('pointermove', (event) => {
       const e = event as PointerEvent;
+      if (e.pointerType === 'touch') return; // scrolling, not pointing
       if (layout === 'hero') {
         this.pointerTarget.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
       } else {
@@ -571,6 +634,7 @@ export class NetworkScene {
     const { host, layout } = this.opts;
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
+    this.isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
     this.width = w;
     this.height = h;
     this.labelHalf.clear();
@@ -594,8 +658,8 @@ export class NetworkScene {
         const topExtent = 4.55 * scale; // top cluster, from the core
         const bottomRatio = 0.8; // device extent below the core, relative to topExtent
         const topPx = 30;
-        const bottomPx = 72 + window.innerHeight * 0.3 - 16;
-        const corePx = Math.min(h * 0.42, (bottomPx + bottomRatio * topPx) / (1 + bottomRatio));
+        const bottomPx = 72 + window.innerHeight * 0.3 - 34;
+        const corePx = Math.min(h * 0.62, (bottomPx + bottomRatio * topPx) / (1 + bottomRatio));
         const fitWidth = halfWidth / (halfTan * aspect);
         const fitHeight = (topExtent * h) / (2 * Math.max(60, corePx - topPx) * halfTan);
         this.baseZ = Math.max(11, fitWidth, fitHeight);
@@ -636,7 +700,23 @@ export class NetworkScene {
     this.last = now;
     this.elapsed += dt;
     this.renderFrame(dt);
+    this.adaptResolution(dt);
   };
+
+  /** Lower the drawing resolution if this device cannot keep up. */
+  private adaptResolution(dt: number) {
+    this.frames += 1;
+    this.frameTime += dt;
+    if (this.frames < 60) return;
+    const average = this.frameTime / this.frames;
+    this.frames = 0;
+    this.frameTime = 0;
+    const ratio = this.renderer.getPixelRatio();
+    if (average > 1 / 40 && ratio > 1) {
+      this.renderer.setPixelRatio(Math.max(1, ratio * 0.8));
+      this.renderer.setSize(this.width, this.height, false);
+    }
+  }
 
   private updateParticles(dt: number) {
     const pos = this.particlePos;
@@ -647,7 +727,7 @@ export class NetworkScene {
         p.t -= 1;
         if (p.kind === 'chatter') {
           p.from = p.to;
-          p.to = (p.from + 1 + Math.floor(Math.random() * 4)) % 5;
+          p.to = (p.from + 1 + Math.floor(Math.random() * (DOTS - 1))) % DOTS;
         }
       }
       let fade: number;
@@ -665,9 +745,10 @@ export class NetworkScene {
       pos[i * 3] = this.tmp.x;
       pos[i * 3 + 1] = this.tmp.y;
       pos[i * 3 + 2] = this.tmp.z;
-      col[i * 3] = p.color.r * k;
-      col[i * 3 + 1] = p.color.g * k;
-      col[i * 3 + 2] = p.color.b * k;
+      col[i * 4] = p.color.r;
+      col[i * 4 + 1] = p.color.g;
+      col[i * 4 + 2] = p.color.b;
+      col[i * 4 + 3] = k;
     });
     (this.particleGeo.attributes.position as BufferAttribute).needsUpdate = true;
     (this.particleGeo.attributes.color as BufferAttribute).needsUpdate = true;
@@ -687,9 +768,11 @@ export class NetworkScene {
     this.swing = dt ? lerp(this.swing, focusing ? 0.12 : 0.45, ease) : focusing ? 0.12 : 0.45;
 
     this.pointer.lerp(this.pointerTarget, dt ? Math.min(1, dt * 3) : 1);
-    this.tilt.rotation.x = this.pointer.y * 0.16;
-    this.tilt.rotation.y = this.pointer.x * 0.28;
-    this.root.rotation.y = Math.sin(t * 0.13) * this.swing;
+    // Phones: turn far less, or the clusters look squashed and overlap the device.
+    const calm = this.isSmall ? 0.3 : 1;
+    this.tilt.rotation.x = this.pointer.y * 0.16 * calm;
+    this.tilt.rotation.y = this.pointer.x * 0.28 * calm;
+    this.root.rotation.y = Math.sin(t * 0.13) * this.swing * calm;
     this.root.rotation.x = Math.sin(t * 0.09) * 0.07;
 
     // Camera
@@ -719,27 +802,30 @@ export class NetworkScene {
     this.orbitB.rotation.z = -t * 0.12;
     this.coreGlow.scale.setScalar(4.6 + Math.sin(t * 1.4) * 0.25);
     this.coreMats.forEach(({ mat, base }) => {
-      mat.opacity = base * this.coreDim;
+      const k = mat instanceof SpriteMaterial ? this.halo : this.lines;
+      mat.opacity = Math.min(1, base * k) * this.coreDim;
     });
     this.deviceMat.opacity = Math.max(0.3, this.coreDim);
-    this.deviceGlowMat.opacity = 0.75 * this.coreDim;
-    this.deviceLinkMat.opacity = 0.28 * this.coreDim;
+    this.deviceGlowMat.opacity = 0.75 * this.halo * this.coreDim;
+    this.deviceLinkMat.opacity = 0.28 * this.lines * this.coreDim;
 
     // Clusters
     this.clusterMats.forEach((m, ci) => {
       const d = this.dim[ci];
       m.node.opacity = Math.max(0.12, d);
-      m.glow.opacity = 0.9 * d;
-      m.mesh.opacity = 0.34 * d;
-      m.ring.opacity = 0.2 * d;
-      m.link.opacity = 0.26 * d;
-      this.nodeMeshes[ci].forEach((node, ni) => {
+      m.glow.opacity = 0.9 * this.halo * d;
+      m.mesh.opacity = 0.34 * this.lines * d;
+      m.ring.opacity = 0.2 * this.lines * d;
+      m.link.opacity = 0.26 * this.lines * d;
+      m.glow.size = GLOW_SIZE * (1 + Math.sin(t * 2.2 + ci) * 0.1);
+      const nodes = this.nodeMeshes[ci];
+      this.nodeOffsets[ci].forEach((offset, ni) => {
         const isHover = this.hovered?.cluster === ci && this.hovered.node === ni;
-        const pulse = 1 + Math.sin(t * 2.2 + ni * 1.3 + ci) * 0.16;
-        const s = isHover ? 2 : pulse;
-        node.scale.setScalar(s);
-        this.nodeGlows[ci][ni].scale.setScalar((isHover ? 1.9 : 0.85) * pulse);
+        const scale = isHover ? 2 : 1 + Math.sin(t * 2.2 + ni * 1.3 + ci) * 0.16;
+        this.matrix.makeScale(scale, scale, scale).setPosition(offset);
+        nodes.setMatrixAt(ni, this.matrix);
       });
+      nodes.instanceMatrix.needsUpdate = true;
     });
 
     this.updateParticles(dt);

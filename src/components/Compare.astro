@@ -31,8 +31,8 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
         </thead>
         <tbody role="rowgroup">
           {
-            COMPARE_ROWS.map((row) => (
-              <tr role="row">
+            COMPARE_ROWS.map((row, i) => (
+              <tr role="row" class:list={{ extra: i >= 3 }}>
                 <th scope="row" role="rowheader">{row.label}</th>
                 {(['saral', 'seed', 'exchange'] as const).map((key) => {
                   const cell = row[key];
@@ -53,6 +53,7 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
         </tbody>
       </table>
     </div>
+    <button class="btn btn-ghost show-all" type="button" data-show-all="compare">Show the full comparison</button>
   </div>
 </section>
 
@@ -61,7 +62,7 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
     overflow-x: auto;
     border-radius: var(--r-xl);
     border: 1px solid var(--line);
-    background: rgba(5, 12, 9, 0.6);
+    background: rgb(var(--panel-rgb) / 0.6);
   }
   table {
     width: 100%;
@@ -85,7 +86,7 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
     font-weight: 600;
     font-size: 1rem;
     color: var(--text-2);
-    background: rgba(233, 245, 238, 0.02);
+    background: var(--card);
   }
   tbody th {
     font-weight: 500;
@@ -96,11 +97,11 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
     color: var(--text-2);
   }
   .col-saral {
-    background: rgba(61, 220, 151, 0.06);
+    background: rgb(var(--green-rgb) / 0.06);
     color: var(--text);
   }
   thead .col-saral {
-    background: rgba(61, 220, 151, 0.1);
+    background: rgb(var(--green-rgb) / 0.1);
     box-shadow: inset 0 3px 0 var(--brand-400);
   }
   .cell {
@@ -117,25 +118,37 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
     border-radius: 50%;
   }
   .mark-yes .mark {
-    background: rgba(61, 220, 151, 0.16);
+    background: rgb(var(--green-rgb) / 0.16);
     color: var(--ok);
   }
   .mark-no .mark {
-    background: rgba(255, 93, 115, 0.14);
+    background: rgb(var(--danger-rgb) / 0.14);
     color: var(--danger);
   }
   .mark-partial .mark {
-    background: rgba(255, 200, 87, 0.14);
+    background: rgb(var(--warn-rgb) / 0.14);
     color: var(--warn);
   }
 
+  .show-all {
+    display: none;
+  }
+
   /* Small screens: one card per row instead of a sideways-scrolling table. */
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
     .table-wrap {
       overflow: visible;
       border: 0;
       border-radius: 0;
       background: none;
+    }
+    :global(.js) .compare:not(.is-open) .extra {
+      display: none;
+    }
+    :global(.js) .compare:not(.is-open) .show-all {
+      display: flex;
+      width: 100%;
+      margin-top: 16px;
     }
     table,
     tbody,
@@ -163,7 +176,7 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
-      background: rgba(5, 12, 9, 0.6);
+      background: rgb(var(--panel-rgb) / 0.6);
     }
     tbody th {
       width: auto;
@@ -197,3 +210,21 @@ const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custod
     }
   }
 </style>
+
+<script>
+  import { ScrollTrigger } from '../scripts/motion';
+
+  // Phones show the first rows only; this opens the rest (also used by the FAQ).
+  document.querySelectorAll<HTMLButtonElement>('[data-show-all]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const section = document.getElementById(button.dataset.showAll ?? '');
+      const next = section?.querySelector<HTMLElement>('.extra');
+      section?.classList.add('is-open');
+      // The button disappears, so hand keyboard focus to the first new item.
+      const target = next?.querySelector<HTMLElement>('summary') ?? next;
+      if (target && target.tagName !== 'SUMMARY') target.tabIndex = -1;
+      target?.focus({ preventScroll: true });
+      ScrollTrigger.refresh();
+    });
+  });
+</script>

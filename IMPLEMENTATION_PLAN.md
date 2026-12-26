@@ -38,7 +38,8 @@ to technical users ("show me the threshold math").
    plus one colour per cluster:
    - Foundation `#3DDC97` · Public `#5CC8FF` · Private `#FFB547` · Device `#F2FBF6` · Backup `#B794F6`
 4. The node count is **15 Saral nodes** = 3 clusters × 5 nodes. Each Saral node runs two engines
-   (a DKG engine and a TSS signer). The site never says "30 nodes".
+   (a DKG engine and a TSS signer). These numbers are internal:
+   the site never shows them and writes **t-of-n** instead (t = threshold, n = nodes per cluster).
 
 ---
 
@@ -89,7 +90,7 @@ to technical users ("show me the threshold math").
 | 4 | The Network (`#network`) | 15 nodes, 3 clusters, what each does, what is inside each node | **WebGL 3D explorer**, sticky; scroll or click focuses a cluster; hover a node for a tooltip |
 | 5 | Your Key (`#keys`) | Login key, Share 1 = F + P + R, Share 2, Backup Factor | **Scroll-scrubbed SVG**: the three slices fly in and lock into Share 1, + device share, or backup, = signature |
 | 6 | How it works (`#how`) | 4 steps: Sign in, Create, Back up, Send | Sticky stage SVG that changes state per step (flowing links, selected nodes) |
-| 7 | Signing band | "10 parties. 1 signature. 0 keys assembled." | Animated convergence of 9 nodes + device |
+| 7 | Signing band | "Many parties. One signature. Zero keys assembled." | Animated convergence of 9 nodes + device |
 | 8 | Key rotation (`#rotation`) | RSS (user shares) and PSS (node shares) | **Interactive "Rotate shares" demo**: chips flip, fingerprints change, address stays the same |
 | 9 | Security (`#security`) | 12 attack scenarios | **Attack simulator**: tabs, network SVG turns red, two-lock model, outcome badge, Saral response and your move |
 | 10 | Quantum (`#quantum`) | Today, building next, chain-dependent | **Shamir curve demo** (2 shares, so any secret is possible) on an animated lattice canvas |

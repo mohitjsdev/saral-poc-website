@@ -71,13 +71,13 @@ const arcs = CLUSTERS.map((c, i) => {
               <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
             </filter>
             <linearGradient id="sig-grad" x1="0" x2="1">
-              <stop offset="0" stop-color="#3DDC97"></stop>
-              <stop offset="0.5" stop-color="#5CC8FF"></stop>
-              <stop offset="1" stop-color="#FFB547"></stop>
+              <stop offset="0" stop-color="var(--c-foundation)"></stop>
+              <stop offset="0.5" stop-color="var(--c-public)"></stop>
+              <stop offset="1" stop-color="var(--c-private)"></stop>
             </linearGradient>
           </defs>
 
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(203,226,214,0.08)" stroke-width="30"></circle>
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgb(var(--ink-rgb) / 0.08)" stroke-width="30"></circle>
           <g class="ring">
             {
               arcs.map((a) => (
@@ -100,9 +100,9 @@ const arcs = CLUSTERS.map((c, i) => {
           </g>
 
           <g class="device" data-device>
-            <circle cx="438" cy="134" r="50" fill="rgba(242,251,246,0.06)" stroke="#F2FBF6" stroke-width="2"></circle>
-            <rect x="424" y="110" width="28" height="44" rx="6" fill="none" stroke="#F2FBF6" stroke-width="2"></rect>
-            <path d="M434 147h8" stroke="#F2FBF6" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="438" cy="134" r="50" fill="rgb(var(--device-rgb) / 0.06)" stroke="var(--c-device)" stroke-width="2"></circle>
+            <rect x="424" y="110" width="28" height="44" rx="6" fill="none" stroke="var(--c-device)" stroke-width="2"></rect>
+            <path d="M434 147h8" stroke="var(--c-device)" stroke-width="2" stroke-linecap="round"></path>
             <text x="438" y="208" text-anchor="middle" class="svg-label"><tspan class="lbl-long">Share 2 · device</tspan><tspan class="lbl-short">Device</tspan></text>
           </g>
 
@@ -111,9 +111,9 @@ const arcs = CLUSTERS.map((c, i) => {
           </g>
 
           <g class="backup" data-backup>
-            <circle cx="438" cy="318" r="44" fill="rgba(183,148,246,0.08)" stroke="#B794F6" stroke-width="2"></circle>
-            <circle cx="430" cy="324" r="10" fill="none" stroke="#B794F6" stroke-width="2"></circle>
-            <path d="m437 317 12-12m-4 0 4 4m-8 0 3 3" stroke="#B794F6" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            <circle cx="438" cy="318" r="44" fill="rgb(var(--backup-rgb) / 0.08)" stroke="var(--c-backup)" stroke-width="2"></circle>
+            <circle cx="430" cy="324" r="10" fill="none" stroke="var(--c-backup)" stroke-width="2"></circle>
+            <path d="m437 317 12-12m-4 0 4 4m-8 0 3 3" stroke="var(--c-backup)" stroke-width="2" stroke-linecap="round" fill="none"></path>
             <text x="438" y="386" text-anchor="middle" class="svg-label"><tspan class="lbl-long">Backup factor</tspan><tspan class="lbl-short">Backup</tspan></text>
           </g>
 
@@ -122,7 +122,7 @@ const arcs = CLUSTERS.map((c, i) => {
           </g>
 
           <g class="signature" data-signature>
-            <rect x="598" y="160" width="140" height="100" rx="18" fill="rgba(61,220,151,0.08)" stroke="url(#sig-grad)" stroke-width="2"></rect>
+            <rect x="598" y="160" width="140" height="100" rx="18" fill="rgb(var(--green-rgb) / 0.08)" stroke="url(#sig-grad)" stroke-width="2"></rect>
             <path
               data-sig-path
               d="M616 222c10-26 18-30 22-12s4 22 12 0 10-26 16-6 6 18 14 4 8-12 14-2 8 8 14 0"
@@ -131,8 +131,8 @@ const arcs = CLUSTERS.map((c, i) => {
               stroke-width="3"
               stroke-linecap="round"
               stroke-linejoin="round"></path>
-            <text x="668" y="246" text-anchor="middle" class="svg-sub">signature</text>
-            <text x="668" y="288" text-anchor="middle" class="svg-note">key never assembled</text>
+            <text x="668" y="246" text-anchor="middle" class="svg-sub svg-sig">signature</text>
+            <text x="668" y="288" text-anchor="middle" class="svg-note">never assembled</text>
           </g>
         </svg>
       </figure>
@@ -140,10 +140,10 @@ const arcs = CLUSTERS.map((c, i) => {
   </div>
 
   <div class="container">
-    <div class="pieces" data-reveal-stagger>
+    <div class="pieces snap-row" data-reveal-stagger>
       {
         KEY_PIECES.map((p) => (
-          <article class="piece" style={p.color === 'fpr' ? '--c:#5CC8FF' : `--c:${p.color}`} data-fpr={p.color === 'fpr' ? '' : undefined}>
+          <article class="piece" style={p.color === 'fpr' ? '--c:var(--c-public)' : `--c:${p.color}`} data-fpr={p.color === 'fpr' ? '' : undefined}>
             <span class="piece-badge mono">{p.badge}</span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
@@ -154,7 +154,7 @@ const arcs = CLUSTERS.map((c, i) => {
     <p class="rule" data-reveal>
       <Icon name="shield-check" size={20} />
       <span>
-        <strong>The rule:</strong> a signature needs Share 1 (which needs your login on all 3 clusters) <em>and</em> one of your
+        <strong>The rule:</strong> a signature needs Share 1 (which needs your login on every cluster) <em>and</em> one of your
         shares. The nodes alone can’t sign, and you alone can’t be impersonated.
       </span>
     </p>
@@ -196,7 +196,7 @@ const arcs = CLUSTERS.map((c, i) => {
   .anatomy-steps li.is-active {
     opacity: 1;
     border-color: var(--line);
-    background: rgba(233, 245, 238, 0.035);
+    background: var(--card);
   }
   .anatomy-steps .mono {
     font-size: 0.78rem;
@@ -236,17 +236,17 @@ const arcs = CLUSTERS.map((c, i) => {
   }
   .svg-sub {
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 17.5px;
     fill: var(--text-2);
   }
   .svg-label {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 17.5px;
     fill: var(--text-2);
   }
   .svg-note {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 17.5px;
     fill: var(--danger);
   }
   .svg-op {
@@ -257,7 +257,7 @@ const arcs = CLUSTERS.map((c, i) => {
   }
   .svg-or {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: 20px;
     font-style: italic;
     fill: var(--text-3);
   }
@@ -276,7 +276,7 @@ const arcs = CLUSTERS.map((c, i) => {
     padding: 24px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.015);
+    background: var(--card);
     overflow: hidden;
   }
   .piece::before {
@@ -314,8 +314,8 @@ const arcs = CLUSTERS.map((c, i) => {
     margin-top: 20px;
     padding: 18px 22px;
     border-radius: var(--r-md);
-    border: 1px solid rgba(61, 220, 151, 0.3);
-    background: rgba(61, 220, 151, 0.06);
+    border: 1px solid rgb(var(--green-rgb) / 0.3);
+    background: rgb(var(--green-rgb) / 0.06);
     color: var(--text-2);
   }
   .rule strong {
@@ -332,7 +332,7 @@ const arcs = CLUSTERS.map((c, i) => {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1020px) {
     .anatomy-layout {
       grid-template-columns: 1fr;
       min-height: 0;
@@ -353,17 +353,22 @@ const arcs = CLUSTERS.map((c, i) => {
      and swap in short labels that still fit. */
   @media (max-width: 600px) {
     .slice-letter {
-      font-size: 28px;
-    }
-    .svg-title {
       font-size: 34px;
     }
-    .svg-sub {
-      font-size: 22px;
+    .svg-title {
+      font-size: 36px;
+    }
+    /* The letters are already on the ring. */
+    .ring-label .svg-sub {
+      display: none;
+    }
+    .svg-sig {
+      font-size: 33px;
+      transform: translateY(54px);
     }
     .svg-label,
     .svg-or {
-      font-size: 24px;
+      font-size: 33px;
     }
     .svg-note,
     .lbl-long {
@@ -416,7 +421,7 @@ const arcs = CLUSTERS.map((c, i) => {
     };
 
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 901px)', () => {
+    mm.add('(min-width: 1021px)', () => {
       const tl = gsap.timeline({
         defaults: { ease: 'power2.out' },
         scrollTrigger: {
@@ -431,7 +436,7 @@ const arcs = CLUSTERS.map((c, i) => {
       });
       build(tl);
     });
-    mm.add('(max-width: 900px)', () => {
+    mm.add('(max-width: 1020px)', () => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 70%', once: true } });
       tl.eventCallback('onUpdate', () => setStep(tl.progress()));
       // After the one-time play on phones, leave every step readable.

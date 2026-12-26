@@ -3,9 +3,9 @@ import type { ClusterId } from './clusters';
 export type Outcome = 'safe' | 'contained' | 'risk';
 
 export interface ThreatViz {
-  /** Hacked node indexes (0–4) per cluster. */
+  /** Hacked dots in the diagram (see illustration.ts) per cluster. */
   nodes?: Partial<Record<ClusterId, number[]>>;
-  /** Offline node indexes (0–4) per cluster. */
+  /** Offline dots in the diagram (see illustration.ts) per cluster. */
   offline?: Partial<Record<ClusterId, number[]>>;
   login?: boolean;
   device?: boolean;
@@ -36,8 +36,8 @@ export const THREATS: Threat[] = [
     category: 'Infrastructure',
     icon: 'server',
     title: 'One node gets hacked',
-    gets: 'One share of one cluster’s slice (1 of 5).',
-    why: 'Below the 3-of-5 threshold, a share reveals nothing at all, and that is a mathematical guarantee rather than a practical one. Both locks still hold.',
+    gets: 'One share of one cluster’s slice (1 of n).',
+    why: 'Below the t-of-n threshold, a share reveals nothing at all, and that is a mathematical guarantee rather than a practical one. Both locks still hold.',
     outcome: 'safe',
     outcomeLabel: 'Funds safe',
     saral: [
@@ -49,12 +49,12 @@ export const THREATS: Threat[] = [
     viz: { nodes: { foundation: [2] } },
   },
   {
-    id: 'six-nodes',
+    id: 'below-threshold',
     category: 'Infrastructure',
     icon: 'servers',
-    title: 'Six nodes are hacked, two in every cluster',
-    gets: '2 of 5 shares in each cluster.',
-    why: 'Still below the threshold everywhere, so the attacker learns nothing. The 3 untouched nodes in each cluster keep your wallet working.',
+    title: 'Several nodes are hacked in every cluster',
+    gets: 'Fewer than t of the n shares in each cluster.',
+    why: 'Still below the threshold everywhere, so the attacker learns nothing. Your wallet keeps working as long as t healthy nodes remain in each cluster.',
     outcome: 'safe',
     outcomeLabel: 'Funds safe',
     saral: [
@@ -62,15 +62,15 @@ export const THREATS: Threat[] = [
       'PSS moves every share to fresh nodes, and old shares stop working.',
     ],
     you: 'Nothing.',
-    viz: { nodes: { foundation: [0, 3], public: [1, 4], private: [0, 2] } },
+    viz: { nodes: { foundation: [0, 3, 5], public: [1, 4, 6], private: [0, 2, 5] } },
   },
   {
     id: 'cluster-falls',
     category: 'Infrastructure',
     icon: 'layers',
     title: 'An entire cluster is breached',
-    gets: 'All 5 shares of one cluster, which is enough to rebuild one slice (say, P).',
-    why: 'One slice is a third of Share 1. Without F and R, which are held by two separately governed clusters, and without your factor, it is useless.',
+    gets: 'All n shares of one cluster, which is enough to rebuild one slice (say, P).',
+    why: 'One slice is only part of Share 1. Without F and R, which are held by other, separately governed clusters, and without your factor, it is useless.',
     outcome: 'safe',
     outcomeLabel: 'Funds safe',
     saral: [
@@ -79,31 +79,31 @@ export const THREATS: Threat[] = [
       'The leaked slice no longer belongs to any wallet.',
     ],
     you: 'Tap “Refresh shares” when the app asks. Your address stays the same.',
-    viz: { nodes: { public: [0, 1, 2, 3, 4] } },
+    viz: { nodes: { public: [0, 1, 2, 3, 4, 5, 6] } },
   },
   {
     id: 'all-nodes',
     category: 'Infrastructure',
     icon: 'users',
     title: 'Every Saral node turns against you',
-    gets: 'All 15 nodes, and with them the whole of Share 1.',
+    gets: 'Every node in every cluster, and with them the whole of Share 1.',
     why: 'Share 1 alone cannot sign. Your share lives on your side (device or backup), and without it a signature is mathematically impossible. That is what non-custodial means.',
     outcome: 'safe',
     outcomeLabel: 'Funds safe',
     saral: [
-      'Clusters have separate owners, registries and operators, so collusion across all three is the hardest attack there is.',
+      'Clusters have separate owners, registries and operators, so collusion across all of them is the hardest attack there is.',
       'Even then, Lock A (your factor) holds.',
     ],
     you: 'Nothing can be signed without you.',
-    viz: { nodes: { foundation: [0, 1, 2, 3, 4], public: [0, 1, 2, 3, 4], private: [0, 1, 2, 3, 4] } },
+    viz: { nodes: { foundation: [0, 1, 2, 3, 4, 5, 6], public: [0, 1, 2, 3, 4, 5, 6], private: [0, 1, 2, 3, 4, 5, 6] } },
   },
   {
     id: 'offline',
     category: 'Infrastructure',
     icon: 'wifi-off',
     title: 'Nodes go offline',
-    gets: 'An outage: up to 2 nodes per cluster are down.',
-    why: 'Each cluster only needs 3 of its 5 nodes. The wallet health-checks every node and automatically picks ones that respond.',
+    gets: 'An outage: up to n − t nodes per cluster are down.',
+    why: 'Each cluster only needs t of its n nodes. The wallet health-checks every node and automatically picks ones that respond.',
     outcome: 'safe',
     outcomeLabel: 'Keeps working',
     saral: [
@@ -111,7 +111,7 @@ export const THREATS: Threat[] = [
       'Your funds stay on-chain under your address while nodes recover. Nothing is lost.',
     ],
     you: 'Nothing.',
-    viz: { offline: { foundation: [1, 4], public: [2], private: [0, 3] } },
+    viz: { offline: { foundation: [1, 4], public: [2], private: [0, 3, 6] } },
   },
   {
     id: 'google',

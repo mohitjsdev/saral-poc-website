@@ -8,12 +8,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+// The address bar showing or hiding must not re-measure the page mid-scroll.
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+/** One set of timings for every reveal. */
+const REVEAL = { duration: 0.8, ease: 'power3.out', y: 24 };
+// Touch screens keep their native scrolling.
+const touch = window.matchMedia('(pointer: coarse)').matches;
 
 export const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export let lenis: Lenis | null = null;
 
-if (!prefersReducedMotion) {
+if (!prefersReducedMotion && !touch) {
   lenis = new Lenis({ lerp: 0.11, smoothWheel: true, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
@@ -45,10 +52,8 @@ function initReveals() {
 
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
     gsap.from(el, {
-      y: 32,
+      ...REVEAL,
       opacity: 0,
-      duration: 1,
-      ease: 'power3.out',
       delay: Number(el.dataset.revealDelay || 0),
       // Drop the inline styles afterwards so CSS hover/active transforms work.
       clearProps: 'transform,opacity',
@@ -60,34 +65,11 @@ function initReveals() {
     const children = Array.from(group.children) as HTMLElement[];
     if (!children.length) return;
     gsap.from(children, {
-      y: 26,
+      ...REVEAL,
       opacity: 0,
-      duration: 0.9,
-      ease: 'power3.out',
-      stagger: 0.08,
+      stagger: 0.07,
       clearProps: 'transform,opacity',
       scrollTrigger: { trigger: group, start: 'top 87%', once: true },
-    });
-  });
-}
-
-function initCounters() {
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count || 0);
-    if (prefersReducedMotion || end === 0) {
-      el.textContent = String(end);
-      return;
-    }
-    const state = { v: 0 };
-    el.textContent = '0';
-    gsap.to(state, {
-      v: end,
-      duration: 1.6,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-      onUpdate: () => {
-        el.textContent = String(Math.round(state.v));
-      },
     });
   });
 }
@@ -102,9 +84,18 @@ export function afterSectionsReady(fn: () => void) {
   else window.addEventListener('DOMContentLoaded', fn, { once: true });
 }
 
+/** Pause CSS loops in sections that are off screen: browsers keep repainting nearby ones. */
+function pauseOffscreen() {
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
+    { rootMargin: '80px 0px' },
+  );
+  document.querySelectorAll('main > section').forEach((section) => io.observe(section));
+}
+
 afterSectionsReady(() => {
+  pauseOffscreen();
   initReveals();
-  initCounters();
   ScrollTrigger.refresh();
 });
 
