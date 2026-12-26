@@ -18,12 +18,12 @@ export const CLUSTERS: Cluster[] = [
     name: 'Foundation',
     letter: 'F',
     color: 'var(--c-foundation)',
-    tagline: 'Checks that it’s really you',
+    tagline: 'The first check that it’s you',
     summary:
-      'When you sign in with Google or an email code, at least t of the n Foundation nodes must agree it’s you. Together they derive your login key, which only unlocks your encrypted wallet data and can never move funds. The cluster also holds slice F of your network share.',
+      'When you sign in with Google or an email code, at least t of the n Foundation nodes must agree it’s you. Together with the other clusters, they derive your login key. It only unlocks your encrypted wallet data and can never move funds. The cluster also holds slice F of your network share.',
     duties: [
       'Verifies your Google or email-OTP sign-in',
-      'Derives your login key with a t-of-n threshold. It is not a wallet key',
+      'Helps derive your login key, t-of-n. It is not a wallet key',
       'Holds slice F of Share 1',
       'Sends t nodes to every signature and every key rotation',
     ],
@@ -38,7 +38,7 @@ export const CLUSTERS: Cluster[] = [
     summary:
       'A separately governed cluster with its own on-chain registry, owner keys and node keys. Before it helps with anything, it checks your login again on its own. It never trusts the Foundation’s word. It holds slice P of your network share.',
     duties: [
-      'Verifies your login on its own, every time',
+      'Verifies your login on its own and helps derive your login key',
       'Holds slice P of Share 1',
       'Has its own node registry, epochs and owner',
       'Sends t nodes to every signature and every key rotation',
@@ -54,7 +54,7 @@ export const CLUSTERS: Cluster[] = [
     summary:
       'A third, separately governed cluster that holds slice R. Even if the other two clusters were combined, they would hold an incomplete share that is mathematically useless without this one.',
     duties: [
-      'Verifies your login on its own, every time',
+      'Verifies your login on its own and helps derive your login key',
       'Holds slice R of Share 1',
       'Has its own node registry, epochs and owner',
       'Sends t nodes to every signature and every key rotation',

@@ -3,9 +3,9 @@ export const KEY_PIECES = [
   {
     id: 'login',
     title: 'Login key',
-    badge: 'Foundation · t-of-n',
+    badge: 'Every cluster · t-of-n',
     color: 'var(--c-login)',
-    body: 'Derived from your Google or email sign-in by the Foundation cluster. It proves it’s you and unlocks your encrypted wallet data. It is not a wallet key and can never sign a transaction.',
+    body: 'Derived from your Google or email sign-in by every cluster together: Foundation, Public and Private. It proves it’s you and unlocks your encrypted wallet data. It is not a wallet key and can never sign a transaction.',
   },
   {
     id: 'share1',
@@ -43,8 +43,8 @@ export const HOW_STEPS = [
   {
     n: '01',
     title: 'Sign in',
-    body: 'Use Google or a one-time email code. At least t of the n Foundation nodes must agree it’s you, then they derive your login key. No wallet is created yet, and nothing can be signed with it.',
-    points: ['Google or email OTP', 'Foundation t-of-n verifies', 'Login key unlocks encrypted data only'],
+    body: 'Use Google or a one-time email code. In every cluster, at least t of the n nodes must agree it’s you. Together they derive your login key. No wallet is created yet, and nothing can be signed with it.',
+    points: ['Google or email OTP', 'Every cluster verifies, t-of-n', 'Login key unlocks encrypted data only'],
   },
   {
     n: '02',

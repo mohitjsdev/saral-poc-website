@@ -76,6 +76,9 @@ to technical users ("show me the threshold math").
   hand over, and the user can cut off the attacker afterwards (remove the factor, then RSS refresh).
 - **Do not say "Saral can't freeze funds".** The nodes cannot *move* funds (they hold only
   Share 1), but signing needs them online. The site says "can't take your funds".
+- **Do not name any chain, and do not say "all chains".** Say "multi-chain". The wallet only works with
+  EVM-compatible chains.
+- **Do not say "nobody can break Saral".** Say what is proven: fewer than t shares reveal nothing.
 - No audits, partners, user numbers or fees are claimed. Add them only when they are real.
 
 ---

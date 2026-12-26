@@ -136,6 +136,8 @@ Full policy: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), section 3.
 - The coercion scenario is answered honestly: no wallet can stop someone who forces you. Saral lets you rotate shares and revoke factors afterwards.
 - Say "nodes can't take your funds". Do not say "nodes can't freeze your funds": a cluster that goes offline can delay signing.
 - Never show the real node counts or threshold. Write t-of-n, where t is the threshold and n is the number of nodes per cluster. Diagrams are illustrative.
+- Say "multi-chain". Never show a chain name or logo, and never say "all chains": the wallet only works with EVM-compatible ones.
+- Never say that nobody can break Saral. Say what is proven: fewer than t shares reveal nothing.
 - No claims about audits, partners, fees or user numbers until they are real.
 
 ## Deploying
@@ -187,7 +189,7 @@ The CSP allows only same-origin scripts. The page has no inline scripts apart fr
 - With `prefers-reduced-motion`, scroll reveals and the scrubbed animations are turned off, and every step stays readable.
 - Fonts (Inter, Space Grotesk, JetBrains Mono) are self-hosted through Fontsource. The page makes no third-party requests.
 - Keyboard support: skip link, visible focus, the threat simulator is a tablist (arrow keys, Home and End), the FAQ uses native `<details>`, the mobile menu closes with Escape. Diagrams have text alternatives.
-- Checked in both themes at widths of 320, 360, 390, 414, 768, 1024 and 1440 px. On phones, long card lists swipe sideways, long lists open with a button, and diagrams switch to larger, shorter labels.
+- Checked in both themes at widths of 320, 360, 390, 414, 768, 1024 and 1440 px. On phones, card rows slide on their own (`src/scripts/carousel.ts`; they stop when touched or paused, and never move with reduced motion), long lists open with a button, and diagrams switch to larger, shorter labels.
 
 ## Social card and touch icon
 

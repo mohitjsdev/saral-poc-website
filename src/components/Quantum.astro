@@ -12,7 +12,6 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     <SectionHead
       id="quantum-title"
       eyebrow="Quantum-ready"
-      eyebrowColor="var(--c-backup)"
       title="Built for the quantum era.<br/><span class='grad-text'>Honestly.</span>"
       lead="Large quantum computers don’t exist yet, but “harvest now, decrypt later” is real. So here is exactly what is already beyond their reach, what we are upgrading next, and what depends on the blockchain itself."
     />
@@ -171,7 +170,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
   .shamir figcaption .mono {
     font-size: 0.7rem;
     letter-spacing: 0.08em;
-    color: var(--c-backup);
+    color: color-mix(in srgb, var(--c-backup) var(--c-text), var(--c-ink));
     text-transform: uppercase;
   }
   .shamir figcaption strong {
@@ -210,7 +209,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     font-family: var(--font-mono);
     font-size: 15px;
     font-weight: 700;
-    fill: var(--c-backup);
+    fill: color-mix(in srgb, var(--c-backup) var(--c-text), var(--c-ink));
     dominant-baseline: middle;
   }
   .share-pt {
@@ -306,7 +305,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--tone);
+    color: color-mix(in srgb, var(--tone) var(--c-text), var(--c-ink));
   }
   .shield .alg-note {
     padding: 16px 24px 20px;
@@ -329,7 +328,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
   }
   .road .mono {
     font-size: 0.8rem;
-    color: var(--tone);
+    color: color-mix(in srgb, var(--tone) var(--c-text), var(--c-ink));
   }
   .road strong {
     font-family: var(--font-display);

@@ -166,7 +166,7 @@ const triggers = [
   }
   .share-fp {
     font-size: 0.78rem;
-    color: var(--c);
+    color: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
   }
   .share-v {
     font-size: 0.7rem;
@@ -211,6 +211,7 @@ const triggers = [
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
     background: var(--card);
+    box-shadow: var(--card-shadow);
   }
   .rot-explain .chip {
     justify-self: start;
@@ -232,6 +233,7 @@ const triggers = [
     border-radius: var(--r-md);
     border: 1px solid var(--line);
     background: var(--card);
+    box-shadow: var(--card-shadow);
   }
   .triggers :global(svg) {
     color: var(--brand-400);

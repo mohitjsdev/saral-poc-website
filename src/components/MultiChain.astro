@@ -1,0 +1,198 @@
+---
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import SectionHead from './ui/SectionHead.astro';
+
+const points = [
+  { icon: 'user-check', title: 'One address everywhere', body: 'The same address on every chain you use, with nothing extra to back up.' },
+  { icon: 'shield-check', title: 'The same protection', body: 'Every chain is signed the same way: in pieces, with the key never assembled.' },
+  { icon: 'plus', title: 'Add your own', body: 'Connect any EVM-compatible chain in Settings.' },
+];
+
+// Coins on two tilted rings. They stand for "any chain", so they carry no names or logos.
+const rings = [
+  { size: 17, tilt: 14, time: 26, coins: ['foundation', 'private', 'login'] },
+  { size: 26, tilt: -12, time: 40, coins: ['public', 'backup', 'foundation', 'private'] },
+];
+---
+
+<section class="section chains" id="chains" aria-labelledby="chains-title">
+  <div class="container chains-inner">
+    <div class="chains-copy">
+      <SectionHead
+        id="chains-title"
+        eyebrow="Multi-chain"
+        title="One wallet.<br/><span class='grad-text'>Many chains.</span>"
+        lead="Use Saral across chains without a new key for each one. Whichever chain you are on, your key is never in one place."
+      />
+      <ul class="points" role="list" data-reveal-stagger>
+        {
+          points.map((p) => (
+            <li>
+              <span class="point-ico"><Icon name={p.icon} size={20} /></span>
+              <div>
+                <strong>{p.title}</strong>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="orbit" aria-hidden="true" data-reveal>
+      {
+        rings.map((r) => (
+          <div class="ring" style={`--size:${r.size}em;--tilt:${r.tilt}deg;--time:${r.time}s`}>
+            <div class="spin">
+              {r.coins.map((c, i) => (
+                <div class="seat" style={`--at:${(i / r.coins.length) * 360}deg;--c:var(--c-${c})`}>
+                  <div class="unspin">
+                    <span class="coin"><Icon name="link" size={22} /></span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="wallet">
+        <Logo size={34} wordmark={false} />
+        <strong class="mono">0x7a3F…C91e</strong>
+        <span>Same address on every chain</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .chains {
+    overflow: hidden;
+  }
+  .chains-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px 56px;
+    align-items: center;
+  }
+  .chains-copy :global(.section-head) {
+    margin-bottom: 36px;
+  }
+  .points {
+    display: grid;
+    gap: 20px;
+  }
+  .points li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+  }
+  .points p {
+    margin-top: 2px;
+    color: var(--text-2);
+  }
+  .point-ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--tint) / 0.3);
+    background: rgb(var(--tint) / 0.12);
+    color: color-mix(in srgb, var(--accent) var(--c-text), var(--c-ink));
+  }
+
+  /* Real 3D with CSS only: coins pass behind and in front of the wallet card. Sizes are in em. */
+  .orbit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 27em;
+    font-size: 17px;
+    perspective: 60em;
+    transform-style: preserve-3d;
+    background: radial-gradient(closest-side, rgb(var(--tint) / 0.2), transparent);
+  }
+  .orbit > * {
+    grid-area: 1 / 1;
+  }
+  .ring {
+    --lean: 66deg;
+    width: var(--size);
+    height: var(--size);
+    border: 1.5px dashed rgb(var(--tint) / 0.42);
+    border-radius: 50%;
+    transform: rotateZ(var(--tilt)) rotateX(var(--lean));
+    transform-style: preserve-3d;
+  }
+  .spin,
+  .seat,
+  .unspin {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .spin {
+    animation: spin var(--time) linear infinite;
+  }
+  .seat {
+    inset: 50% auto auto 50%;
+    transform: rotateZ(var(--at)) translateX(calc(var(--size) / 2)) rotateZ(calc(var(--at) * -1));
+  }
+  .unspin {
+    animation: spin var(--time) linear infinite reverse;
+  }
+  .coin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3.3em;
+    height: 3.3em;
+    margin: -1.65em;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 0.4);
+    background:
+      radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.85), transparent 34%),
+      radial-gradient(circle at 50% 44%, var(--c) 40%, color-mix(in srgb, var(--c) 58%, #04150d) 100%);
+    box-shadow: 0 0.7em 1.5em -0.5em var(--c);
+    color: var(--on-c);
+    /* Undo the ring's tilt, so every coin faces the reader. */
+    transform: rotateX(calc(var(--lean, 66deg) * -1)) rotateZ(calc(var(--tilt) * -1));
+  }
+  .wallet {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 22px 26px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-flat);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .wallet strong {
+    font-size: 1.1rem;
+  }
+  .wallet span {
+    font-size: 0.82rem;
+    color: var(--text-2);
+  }
+  @keyframes spin {
+    to {
+      transform: rotateZ(1turn);
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .chains-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    /* Phones and tablets: the picture first, then the words. */
+    .orbit {
+      order: -1;
+      height: 22em;
+      font-size: clamp(11.5px, 3.1vw, 17px);
+    }
+  }
+</style>

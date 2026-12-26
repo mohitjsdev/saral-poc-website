@@ -4,9 +4,8 @@ import { CLUSTERS } from '../content/clusters';
 import { DOTS_ACTING } from '../content/illustration';
 
 const signingRows = [
-  { label: 'Login verified', value: 'Foundation t-of-n', color: 'var(--c-foundation)' },
-  { label: 'Login verified', value: 'Public + Private t-of-n', color: 'var(--c-public)' },
-  { label: 'Share 1 ready', value: 'F + P + R', color: 'var(--c-private)' },
+  { label: 'Login verified', value: 'every cluster, t-of-n', color: 'var(--c-foundation)' },
+  { label: 'Share 1 ready', value: 'F + P + R', color: 'var(--c-public)' },
   { label: 'Device share', value: 'unlocked on this device', color: 'var(--c-device)' },
   { label: 'DKLS23 signing', value: 'browser + t per cluster', color: 'var(--brand-400)' },
 ];
@@ -32,13 +31,13 @@ const signers = Array.from({ length: total }, (_, i) => {
       </h2>
       <p class="lead">
         When you send, your browser and t nodes from each cluster run the DKLS23 protocol. Each computes only
-        its part, and together they produce one ordinary signature that every chain accepts. Your browser is
+        its part, and together they produce one ordinary signature, just like any other wallet’s. Your browser is
         always one of the parties, and every node checks your login before it joins.
       </p>
-      <div class="signing-card glass" aria-label="Example: what happens when you send 0.25 MSTC">
+      <div class="signing-card glass" aria-label="Example: what happens when you send a transaction">
         <header>
           <span class="live"><span></span>Signing a transaction</span>
-          <span class="mono muted">0.25 MSTC</span>
+          <span class="mono muted">example</span>
         </header>
         <ul role="list">
           {
@@ -50,7 +49,7 @@ const signers = Array.from({ length: total }, (_, i) => {
               </li>
             ))
           }
-          <li class="never" style="--i:5">
+          <li class="never" style={`--i:${signingRows.length}`}>
             <Icon name="x" size={16} strokeWidth={2.4} />
             <span>Private key</span>
             <span class="mono">never assembled</span>
@@ -91,7 +90,7 @@ const signers = Array.from({ length: total }, (_, i) => {
         </g>
         {
           CLUSTERS.map((c, i) => (
-            <text x={[228, 400, 572][i]} y={[306, 48, 306][i]} text-anchor="middle" class="lbl" style={`fill:${c.color}`}>
+            <text x={[228, 400, 572][i]} y={[306, 48, 306][i]} text-anchor="middle" class="lbl own" style={`--c:${c.color}`}>
               {c.name} × t
             </text>
           ))
@@ -250,6 +249,9 @@ const signers = Array.from({ length: total }, (_, i) => {
     font-family: var(--font-mono);
     font-size: 22px;
     fill: var(--text-2);
+  }
+  .lbl.own {
+    fill: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
   }
   .sig-badge rect {
     fill: rgb(var(--bg-rgb) / 0.92);

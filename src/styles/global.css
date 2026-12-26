@@ -120,6 +120,15 @@ html.lenis body {
   background-size: 128px 128px;
 }
 
+[data-theme='light'] .page-bg {
+  background:
+    radial-gradient(80% 62% at 92% -6%, rgb(150 240 200 / 0.8), transparent 70%),
+    radial-gradient(70% 58% at -8% 16%, rgb(166 212 255 / 0.75), transparent 70%),
+    radial-gradient(74% 62% at 108% 76%, rgb(212 196 255 / 0.72), transparent 70%),
+    radial-gradient(68% 50% at 2% 106%, rgb(255 216 166 / 0.7), transparent 70%),
+    var(--bg-0);
+}
+
 /* ---------- Layout helpers ---------- */
 .container {
   width: 100%;
@@ -131,6 +140,41 @@ html.lenis body {
 .section {
   position: relative;
   padding-block: var(--section-pad);
+}
+/* A soft wash in the section's own colour. It fades out before the section ends. */
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(min(900px, 90%) 340px at 86% 340px, rgb(var(--tint) / var(--tint-a)), transparent),
+    radial-gradient(min(760px, 80%) 340px at 6% calc(100% - 340px), rgb(var(--tint) / var(--tint-a)), transparent);
+}
+#why,
+#rotation {
+  --accent: var(--c-private);
+  --tint: var(--private-rgb);
+}
+#quantum,
+#faq {
+  --accent: var(--c-backup);
+  --tint: var(--backup-rgb);
+}
+#chains,
+#how {
+  --accent: var(--c-public);
+  --tint: var(--public-rgb);
+}
+#keys {
+  --accent: var(--c-login);
+  --tint: var(--public-rgb);
+}
+
+/* Deep-colour block: dark tokens in both themes (see tokens.css). */
+.island {
+  color: var(--text);
 }
 
 .sr-only {
@@ -152,7 +196,7 @@ html.lenis body {
   z-index: 1000;
   padding: 10px 16px;
   border-radius: var(--r-sm);
-  background: var(--brand-400);
+  background: var(--c-foundation);
   color: var(--on-c);
   font-weight: 600;
   transform: translateY(-160%);
@@ -172,15 +216,15 @@ html.lenis body {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--brand-400);
+  color: color-mix(in srgb, var(--accent) var(--c-text), var(--c-ink));
 }
 .eyebrow::before {
   content: '';
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 12px currentColor;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 
 .h1,
@@ -223,7 +267,7 @@ html.lenis body {
 }
 
 .grad-text {
-  background: var(--grad-fpr);
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -331,6 +375,22 @@ html.lenis body {
   color: var(--on-c);
   background: var(--tag, var(--brand-400));
   box-shadow: 0 0 18px -2px var(--tag, var(--brand-400));
+}
+
+/* PC: cards lean towards the mouse and light up under it (see scripts/pointer.ts) */
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt] {
+    transition:
+      transform 0.45s var(--ease-out),
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  [data-tilt].is-lit {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition-duration: 0.12s, 0.3s, 0.3s;
+    border-color: rgb(var(--tint) / 0.5);
+    background-image: radial-gradient(420px circle at var(--mx) var(--my), rgb(var(--tint) / 0.16), transparent 70%);
+  }
 }
 
 /* Section header block */

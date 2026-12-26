@@ -35,7 +35,7 @@ export const ALGORITHMS = [
   {
     name: 'ECDSA secp256k1',
     job: 'Wallet transactions, signed with DKLS23',
-    quantum: 'A large enough quantum computer could break it, in every wallet on these chains.',
+    quantum: 'A large enough quantum computer could break it, in every wallet that uses ECDSA and not just Saral.',
     status: 'Depends on the chain',
     tone: 'warn',
   },
@@ -98,11 +98,11 @@ export const QUANTUM_COLUMNS = [
     items: [
       {
         title: 'On-chain signatures',
-        body: 'MST, Ethereum and BNB Smart Chain verify secp256k1 ECDSA signatures. A large enough quantum computer could one day break ECDSA, for every wallet on these chains and not just Saral.',
+        body: 'The chains Saral works with verify secp256k1 ECDSA signatures. A large enough quantum computer could one day break ECDSA, for every wallet on those chains and not just Saral.',
       },
       {
         title: 'Ready to move',
-        body: 'When these chains adopt post-quantum accounts, Saral is designed to rotate you onto them without seed phrases or manual key exports.',
+        body: 'When they adopt post-quantum accounts, Saral is designed to rotate you onto them without seed phrases or manual key exports.',
       },
     ],
   },

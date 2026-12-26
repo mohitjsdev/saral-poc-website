@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import MultiChain from '../components/MultiChain.astro';
 import WhySaral from '../components/WhySaral.astro';
 import Network from '../components/Network.astro';
 import KeyAnatomy from '../components/KeyAnatomy.astro';
@@ -13,6 +14,7 @@ import Quantum from '../components/Quantum.astro';
 import Compare from '../components/Compare.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
+import Dock from '../components/Dock.astro';
 import Footer from '../components/Footer.astro';
 import { FAQS } from '../content/faq';
 
@@ -32,16 +34,18 @@ const faqLd = {
   <main id="main">
     <Hero />
     <WhySaral />
+    <Security />
+    <Quantum />
+    <MultiChain />
     <Network />
     <KeyAnatomy />
     <HowItWorks />
     <Signing />
     <Rotation />
-    <Security />
-    <Quantum />
     <Compare />
     <Faq />
     <Cta />
   </main>
   <Footer />
+  <Dock />
 </BaseLayout>

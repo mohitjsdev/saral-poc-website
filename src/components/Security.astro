@@ -182,6 +182,7 @@ const first = THREATS[0];
     border-radius: var(--r-md);
     border: 1px solid var(--line);
     background: var(--card);
+    box-shadow: var(--card-shadow);
   }
   .lock-explain p {
     font-size: 0.9rem;
@@ -333,7 +334,7 @@ const first = THREATS[0];
   .viz-label {
     font-family: var(--font-mono);
     font-size: 14px;
-    fill: var(--c);
+    fill: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
   }
   .viz-small {
     font-family: var(--font-mono);

@@ -1,5 +1,9 @@
-/* Saral design tokens. Dark is the default; [data-theme] is set by public/theme.js. */
-:root {
+/*
+ * Saral design tokens. Dark is the default; [data-theme] is set by public/theme.js.
+ * .island keeps the dark set in both themes, for deep-colour blocks on a light page.
+ */
+:root,
+.island {
   color-scheme: dark;
 
   /* Channels, for translucent colours: rgb(var(--ink-rgb) / 0.1) */
@@ -57,6 +61,18 @@
   --scene-fill: #04140c;
   --scene-dust: #9fe8c4;
 
+  /* Cluster colours are bright in both themes, for dots, rings and 3D. Text mixes in ink:
+     color-mix(in srgb, var(--c) var(--c-text), var(--c-ink)) */
+  --c-text: 100%;
+  --c-ink: #04150d;
+
+  /* Section colour (see global.css) and card depth */
+  --accent: var(--c-foundation);
+  --tint: var(--green-rgb);
+  --tint-a: 0.075;
+  --card-shadow: 0 0 #0000;
+
+  --grad-text: linear-gradient(105deg, #3ddc97 0%, #5cc8ff 42%, #b794f6 70%, #ffb547 100%);
   --grad-fpr: linear-gradient(110deg, var(--c-foundation) 0%, var(--c-public) 52%, var(--c-private) 100%);
   --shadow-lg: 0 30px 80px -30px rgb(0 0 0 / 0.7);
 
@@ -96,53 +112,57 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg-rgb: 243 249 246;
-  --sunk-rgb: 226 239 232;
+  --bg-rgb: 247 251 249;
+  --sunk-rgb: 226 240 236;
   --panel-rgb: 255 255 255;
-  --ink-rgb: 16 72 48;
-  --green-rgb: 10 108 69;
-  --public-rgb: 10 105 160;
-  --private-rgb: 154 84 0;
-  --backup-rgb: 106 61 204;
-  --device-rgb: 47 72 60;
-  --danger-rgb: 190 30 56;
-  --warn-rgb: 133 88 0;
+  --ink-rgb: 14 62 50;
+  --green-rgb: 16 176 112;
+  --public-rgb: 26 141 245;
+  --private-rgb: 243 139 0;
+  --backup-rgb: 143 99 255;
+  --device-rgb: 96 130 119;
+  --danger-rgb: 224 44 78;
+  --warn-rgb: 214 140 0;
 
-  --bg-0: #f3f9f6;
+  --bg-0: #f7fbf9;
   --bg-1: #ffffff;
-  --bg-2: #e4f2ea;
-  --surface: rgb(255 255 255 / 0.78);
+  --bg-2: #e6f4ee;
+  --surface: rgb(255 255 255 / 0.82);
   --surface-flat: #ffffff;
   --card: #ffffff;
-  --line: rgb(16 72 48 / 0.14);
-  --line-strong: rgb(16 72 48 / 0.26);
+  --line: rgb(14 62 50 / 0.12);
+  --line-strong: rgb(14 62 50 / 0.24);
 
-  --text: #0c2018;
-  --text-2: #3a5346;
-  --text-3: #546b5f;
+  --text: #0b1f18;
+  --text-2: #3a5148;
+  --text-3: #50665c;
 
-  --brand-400: #0a6c45;
+  --brand-400: #076b44;
   --mint: #2b5a44;
 
-  --c-foundation: #0a6c45;
-  --c-public: #0a69a0;
-  --c-private: #9a5400;
-  --c-device: #2f483c;
-  --c-backup: #6a3dcc;
-  --c-login: #0a6a94;
-  --danger: #be1e38;
-  --warn: #855800;
-  --ok: #0a6c45;
+  --c-foundation: #10b070;
+  --c-public: #1a8df5;
+  --c-private: #f38b00;
+  --c-device: #608277;
+  --c-backup: #8f63ff;
+  --c-login: #00a5c8;
+  --danger: #bb1c38;
+  --warn: #855200;
+  --ok: #076b44;
 
-  --on-c: #ffffff;
   --node-fill: #ffffff;
   --offline-fill: #dbe5df;
   --offline-line: #7d9086;
 
-  --scene-core: #0a6c45;
-  --scene-edge: #1d5a41;
-  --scene-fill: #dff1e7;
-  --scene-dust: #4c9a78;
+  --c-text: 60%;
+  --tint-a: 0.17;
+  --card-shadow: 0 1px 2px rgb(12 44 60 / 0.05), 0 22px 44px -28px rgb(24 70 130 / 0.38);
 
-  --shadow-lg: 0 24px 60px -34px rgb(16 72 48 / 0.35);
+  --scene-core: #10b070;
+  --scene-edge: #2a7d5d;
+  --scene-fill: #e3f7ed;
+  --scene-dust: #6d8fe0;
+
+  --grad-text: linear-gradient(105deg, #048a56 0%, #0a78d0 42%, #7444f0 70%, #cf5208 100%);
+  --shadow-lg: 0 30px 70px -36px rgb(20 60 120 / 0.42);
 }

@@ -12,7 +12,7 @@ const centers = [
   { x: 462, y: 372 },
 ];
 const clusters = CLUSTERS.map((c, i) => ({ ...c, center: centers[i], nodes: clusterDots(centers[i].x, centers[i].y, 48) }));
-const verified = [0, 1, 3, 5]; // Foundation nodes that verify the login in step 1
+const verified = [0, 1, 3, 5]; // nodes in each cluster that verify the login in step 1
 const selected = [0, 2, 3, 5]; // nodes chosen for signing in step 4
 
 const core = { x: 300, y: 282, r: 40 };
@@ -53,7 +53,11 @@ const arcs = CLUSTERS.map((c, i) => {
       <figure class="how-stage glass" data-how-stage data-step="1">
         <svg viewBox="0 0 600 540" role="img" aria-label="Animated diagram of the current step">
           <!-- links -->
-          <path class="link flow" data-on="1" d="M150 100 C 200 96, 220 110, 246 116" stroke="var(--c-login)"></path>
+          {
+            ['M150 100 C 180 96, 200 108, 226 114', 'M36 126 C 8 190, 40 262, 88 316', 'M150 112 C 262 178, 372 236, 416 314'].map((d) => (
+              <path class="link flow" data-on="1" d={d} stroke="var(--c-login)" />
+            ))
+          }
           {links.map((l) => <path class="link flow" data-on="2 4" d={l.d} stroke={l.color} />)}
           <path class="link flow" data-on="2 4" d="M300 450 L 300 332" stroke="var(--c-device)"></path>
           <path class="link flow" data-on="3" d="M488 498 Q 384 478 326 320" stroke="var(--c-backup)"></path>
@@ -62,7 +66,7 @@ const arcs = CLUSTERS.map((c, i) => {
           <!-- clusters -->
           {
             clusters.map((c, ci) => (
-              <g class="cluster" data-on={ci === 0 ? '1 2 3 4' : '2 3 4'} style={`--c:${c.color}`}>
+              <g class="cluster" data-on="1 2 3 4" style={`--c:${c.color}`}>
                 <circle cx={c.center.x} cy={c.center.y} r="70" class="halo" />
                 {c.nodes.map((a, i) =>
                   c.nodes.slice(i + 1).map((b) => <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="mesh" />),
@@ -71,7 +75,7 @@ const arcs = CLUSTERS.map((c, i) => {
                   <g
                     class:list={[
                       'node',
-                      { verify: ci === 0 && verified.includes(ni), pick: selected.includes(ni) },
+                      { verify: verified.includes(ni), pick: selected.includes(ni) },
                     ]}>
                     <circle cx={n.x} cy={n.y} r="9" />
                   </g>
@@ -226,13 +230,13 @@ const arcs = CLUSTERS.map((c, i) => {
   .cl-name {
     font-family: var(--font-mono);
     font-size: 15px;
-    fill: var(--c);
+    fill: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
   }
   .cl-letter {
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 15px;
-    fill: var(--c);
+    fill: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
     opacity: 0.85;
   }
   [data-step='1'] .node.verify circle,

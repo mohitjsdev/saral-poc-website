@@ -83,7 +83,7 @@ const arcs = CLUSTERS.map((c, i) => {
               arcs.map((a) => (
                 <g class="slice" data-slice data-fx={a.fx.toFixed(1)} data-fy={a.fy.toFixed(1)}>
                   <path d={a.d} stroke={a.color} stroke-width="26" fill="none" stroke-linecap="round" filter="url(#soft-glow)" />
-                  <text x={a.lx} y={a.ly} text-anchor="middle" dominant-baseline="middle" fill={a.color} class="slice-letter">
+                  <text x={a.lx} y={a.ly} text-anchor="middle" dominant-baseline="middle" style={`--c:${a.color}`} class="slice-letter">
                     {a.letter}
                   </text>
                 </g>
@@ -197,6 +197,7 @@ const arcs = CLUSTERS.map((c, i) => {
     opacity: 1;
     border-color: var(--line);
     background: var(--card);
+    box-shadow: var(--card-shadow);
   }
   .anatomy-steps .mono {
     font-size: 0.78rem;
@@ -224,6 +225,7 @@ const arcs = CLUSTERS.map((c, i) => {
     overflow: visible;
   }
   .slice-letter {
+    fill: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 22px;
@@ -277,6 +279,7 @@ const arcs = CLUSTERS.map((c, i) => {
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
     background: var(--card);
+    box-shadow: var(--card-shadow);
     overflow: hidden;
   }
   .piece::before {
@@ -296,7 +299,7 @@ const arcs = CLUSTERS.map((c, i) => {
     border-radius: var(--r-pill);
     border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
     font-size: 0.7rem;
-    color: var(--c);
+    color: color-mix(in srgb, var(--c) var(--c-text), var(--c-ink));
   }
   .piece h3 {
     font-family: var(--font-display);

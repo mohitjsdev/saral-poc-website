@@ -1,6 +1,6 @@
 ---
 import Logo from './ui/Logo.astro';
-import { NETWORKS, SITE } from '../content/site';
+import { SITE } from '../content/site';
 
 const year = new Date().getFullYear();
 const columns = [
@@ -8,6 +8,7 @@ const columns = [
     title: 'Product',
     links: [
       { href: SITE.walletUrl, label: 'Launch wallet' },
+      { href: '#chains', label: 'Multi-chain' },
       { href: '#how', label: 'How it works' },
       { href: '#network', label: 'The network' },
       { href: '#rotation', label: 'Key rotation' },
@@ -31,9 +32,9 @@ const columns = [
       <div class="footer-brand">
         <Logo size={34} />
         <p>The wallet whose key is never in one place. Your device plus independent clusters of nodes.</p>
-        <div class="nets">
-          {NETWORKS.map((n) => <span class="chip">{n}</span>)}
-        </div>
+        <ul class="nets" role="list">
+          {['Multi-chain', 'Non-custodial', 'No seed phrase'].map((t) => <li class="chip">{t}</li>)}
+        </ul>
       </div>
       {
         columns.map((col) => (
@@ -124,6 +125,10 @@ const columns = [
     }
     .footer-brand {
       grid-column: 1 / -1;
+    }
+    /* Room for the bottom bar (Dock.astro) */
+    .footer {
+      padding-bottom: calc(110px + env(safe-area-inset-bottom));
     }
   }
 </style>
