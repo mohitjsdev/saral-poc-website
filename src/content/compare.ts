@@ -16,7 +16,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   },
   {
     label: 'No single point of failure',
-    saral: { mark: 'yes', text: 'Your device + 15 nodes in 3 clusters' },
+    saral: { mark: 'yes', text: 'Your device + independent node clusters' },
     seed: { mark: 'no', text: 'Your phrase is everything' },
     exchange: { mark: 'no', text: 'The exchange’s servers' },
   },
@@ -46,7 +46,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   },
   {
     label: 'Key split with threshold math',
-    saral: { mark: 'yes', text: 'Shamir 3-of-5 × 3 clusters' },
+    saral: { mark: 'yes', text: 'Shamir t-of-n in every cluster' },
     seed: { mark: 'no', text: 'One key, one place' },
     exchange: { mark: 'partial', text: 'Unknown, internal' },
   },

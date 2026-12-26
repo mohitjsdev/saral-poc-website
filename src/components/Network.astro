@@ -4,10 +4,10 @@ import SectionHead from './ui/SectionHead.astro';
 import { CLUSTERS, NODE_ENGINES } from '../content/clusters';
 
 const facts = [
-  { value: '5', label: 'nodes per cluster' },
-  { value: '3-of-5', label: 'needed to act' },
-  { value: '2', label: 'can be offline' },
-  { value: '< 3', label: 'learn nothing' },
+  { value: 'n', label: 'nodes per cluster' },
+  { value: 't-of-n', label: 'needed to act' },
+  { value: 'n − t', label: 'can be offline' },
+  { value: '< t', label: 'learn nothing' },
 ];
 ---
 
@@ -16,8 +16,8 @@ const facts = [
     <SectionHead
       id="network-title"
       eyebrow="The Saral network"
-      title="15 nodes. 3 clusters.<br/><span class='grad-text'>Nobody holds it all.</span>"
-      lead="Every Saral wallet is protected by three separately governed clusters of five nodes each. Every cluster has its own on-chain registry, owner keys and job, and none of them can act for you alone."
+      title="Any t of n can act.<br/><span class='grad-text'>Nobody holds it all.</span>"
+      lead="Every Saral wallet is protected by separately governed clusters. Each one runs n nodes, and at least t of them (the threshold) must agree before anything happens. Every cluster has its own on-chain registry, owner keys and job, and none of them can act for you alone."
     />
   </div>
 
@@ -43,13 +43,13 @@ const facts = [
               <div style={`--c:${c.color}`}>
                 <span class="tag-letter" style={`--tag:${c.color}`}>{c.letter}</span>
                 <span>{c.name}</span>
-                <span class="mono">● ● ● ● ●</span>
+                <span class="mono">t-of-n</span>
               </div>
             ))
           }
         </div>
         <div class="explorer-controls" role="group" aria-label="Focus a cluster">
-          <button type="button" aria-pressed="true" data-focus="all">All 15</button>
+          <button type="button" aria-pressed="true" data-focus="all">All</button>
           {
             CLUSTERS.map((c, i) => (
               <button type="button" aria-pressed="false" data-focus={i} style={`--c:${c.color}`}>
@@ -59,11 +59,11 @@ const facts = [
             ))
           }
         </div>
-        <p class="explorer-hint mono">Hover a node to inspect it</p>
+        <p class="explorer-hint mono">Hover a node to inspect it · node count is illustrative</p>
       </div>
     </div>
 
-    <div class="network-steps">
+    <div class="network-steps snap-row" data-network-steps>
       {
         CLUSTERS.map((c, i) => (
           <article class="cluster-card" data-cluster-step={i} style={`--c:${c.color}`} aria-labelledby={`cluster-${c.id}`}>
@@ -89,7 +89,7 @@ const facts = [
             </ul>
             <footer>
               <span class="chip">
-                <span class="dot" style={`--dot:${c.color}`} />5 nodes · 3-of-5
+                <span class="dot" style={`--dot:${c.color}`} />t-of-n nodes
               </span>
               <span class="chip">Slice {c.letter}</span>
               <span class="chip">Own registry</span>
@@ -101,7 +101,7 @@ const facts = [
 
       <article class="engine-card" data-cluster-step="all" aria-labelledby="engines-title">
         <h3 class="h3" id="engines-title">Inside every Saral node</h3>
-        <p class="summary">Each of the 15 nodes runs two engines side by side, and stores only its own share.</p>
+        <p class="summary">Every node runs two engines side by side, and stores only its own share.</p>
         <div class="engines">
           {
             NODE_ENGINES.map((engine) => (
@@ -162,8 +162,8 @@ const facts = [
     overflow: hidden;
     border-radius: var(--r-xl);
     background:
-      radial-gradient(70% 60% at 50% 45%, rgba(61, 220, 151, 0.12), transparent 70%),
-      rgba(6, 14, 11, 0.7);
+      radial-gradient(70% 60% at 50% 45%, rgb(var(--green-rgb) / 0.12), transparent 70%),
+      rgb(var(--panel-rgb) / 0.7);
   }
   .explorer canvas {
     position: absolute;
@@ -185,8 +185,8 @@ const facts = [
     gap: 8px;
     padding: 6px 11px;
     border-radius: var(--r-pill);
-    border: 1px solid color-mix(in srgb, var(--c, #cbe2d6) 40%, transparent);
-    background: rgba(3, 8, 6, 0.66);
+    border: 1px solid color-mix(in srgb, var(--c, var(--mint)) 40%, transparent);
+    background: rgb(var(--bg-rgb) / 0.66);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--text);
@@ -217,8 +217,8 @@ const facts = [
     min-width: 220px;
     padding: 12px 14px;
     border-radius: var(--r-sm);
-    border: 1px solid color-mix(in srgb, var(--c, #3ddc97) 45%, transparent);
-    background: rgba(4, 10, 8, 0.92);
+    border: 1px solid color-mix(in srgb, var(--c, var(--c-foundation)) 45%, transparent);
+    background: rgb(var(--panel-rgb) / 0.92);
     box-shadow: var(--shadow-lg);
     font-size: 0.82rem;
     pointer-events: none;
@@ -245,7 +245,7 @@ const facts = [
     padding: 5px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
-    background: rgba(3, 8, 6, 0.75);
+    background: rgb(var(--bg-rgb) / 0.75);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     max-width: calc(100% - 24px);
@@ -277,7 +277,7 @@ const facts = [
   }
   .explorer-controls button[aria-pressed='true'] {
     color: var(--text);
-    background: rgba(233, 245, 238, 0.09);
+    background: rgb(var(--ink-rgb) / 0.09);
   }
   .explorer-hint {
     position: absolute;
@@ -323,11 +323,12 @@ const facts = [
   .engine-card {
     position: relative;
     display: grid;
+    align-content: start;
     gap: 18px;
     padding: 30px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.02);
+    background: var(--card);
     transition:
       border-color 0.4s,
       box-shadow 0.4s;
@@ -388,7 +389,7 @@ const facts = [
     padding: 18px;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
-    background: rgba(3, 8, 6, 0.5);
+    background: rgb(var(--bg-rgb) / 0.5);
   }
   .engine-head {
     display: flex;
@@ -460,6 +461,11 @@ const facts = [
     color: var(--brand-400);
   }
 
+  @media (max-width: 1020px) {
+    .explorer-controls button {
+      min-height: 44px;
+    }
+  }
   @media (max-width: 960px) {
     .network-layout {
       grid-template-columns: 1fr;
@@ -467,8 +473,8 @@ const facts = [
     .network-stage {
       position: relative;
       top: 0;
-      height: 72svh;
-      min-height: 420px;
+      height: min(72svh, 118vw);
+      min-height: 340px;
     }
     .network-steps {
       padding-block: 0;
@@ -479,6 +485,17 @@ const facts = [
     }
     .facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .cluster-card,
+    .engine-card {
+      gap: 14px;
+    }
+    .summary,
+    .duties li {
+      font-size: 0.92rem;
+      line-height: 1.5;
     }
   }
   @media (max-width: 520px) {
@@ -514,6 +531,9 @@ const facts = [
 
   let scene: NetworkSceneType | null = null;
   let manualUntil = 0;
+  // Phones: the cards are a sideways row, so swiping (not page scroll) picks the cluster.
+  const swipe = window.matchMedia('(max-width: 760px)');
+  const row = document.querySelector<HTMLElement>('[data-network-steps]');
 
   function setFocus(index: number | null, fromScroll = false) {
     if (fromScroll && performance.now() < manualUntil) return;
@@ -527,6 +547,10 @@ const facts = [
       manualUntil = performance.now() + 2500;
       const value = button.dataset.focus;
       setFocus(value === 'all' || value === undefined ? null : Number(value));
+      const card = cards.find((c) => c.dataset.clusterStep === value);
+      if (swipe.matches && row && card) {
+        row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 20, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
     });
   });
 
@@ -537,10 +561,29 @@ const facts = [
       start: 'top 62%',
       end: 'bottom 38%',
       onToggle: (self) => {
-        if (self.isActive) setFocus(step === 'all' || step === undefined ? null : Number(step), true);
+        if (self.isActive && !swipe.matches) setFocus(step === 'all' || step === undefined ? null : Number(step), true);
       },
     });
   });
+
+  let swipeFrame = 0;
+  row?.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(swipeFrame);
+      swipeFrame = requestAnimationFrame(() => {
+        if (!swipe.matches) return;
+        const middle = row.getBoundingClientRect().left + row.clientWidth / 2;
+        const card = cards.find((c) => {
+          const box = c.getBoundingClientRect();
+          return box.left <= middle && box.right >= middle;
+        });
+        const step = card?.dataset.clusterStep;
+        if (step) setFocus(step === 'all' ? null : Number(step), true);
+      });
+    },
+    { passive: true },
+  );
 
   async function boot() {
     if (!explorer || !canvas) return;
@@ -565,7 +608,7 @@ const facts = [
           }
           const cluster = CLUSTERS[hit.cluster];
           tip.style.setProperty('--c', cluster.color);
-          tip.innerHTML = `<strong>${cluster.name} · node ${hit.node + 1} of 5</strong><span>Holds 1 of 5 shares of slice ${cluster.letter}</span><span>DKG engine + TSS signer</span>`;
+          tip.innerHTML = `<strong>${cluster.name} node</strong><span>Holds 1 of n shares of slice ${cluster.letter}</span><span>DKG engine + TSS signer</span>`;
           const x = Math.min(screen.x + 16, explorer.clientWidth - 240);
           const y = Math.max(12, screen.y - 70);
           tip.style.transform = `translate3d(${x}px, ${y}px, 0)`;

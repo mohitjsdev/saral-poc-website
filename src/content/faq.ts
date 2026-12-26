@@ -6,11 +6,11 @@ export interface Faq {
 export const FAQS: Faq[] = [
   {
     q: 'Is Saral a custodial wallet?',
-    a: 'No. Saral’s nodes only ever hold Share 1, the network share. Moving funds also needs your share, which is unlocked by a factor that only you have. Even if all 15 nodes worked together, they could not sign a transaction.',
+    a: 'No. Saral’s nodes only ever hold Share 1, the network share. Moving funds also needs your share, which is unlocked by a factor that only you have. Even if every node worked together, they could not sign a transaction.',
   },
   {
     q: 'Where is my private key stored?',
-    a: 'Nowhere as a whole. It exists as pieces: Share 1 across 15 nodes in 3 clusters, and your share, unlocked by your Device or Backup Factor key. Transactions are signed with multi-party computation, so the full key is never assembled on our servers or in your browser.',
+    a: 'Nowhere as a whole. It exists as pieces: Share 1 across the nodes of independent clusters, and your share, unlocked by your Device or Backup Factor key. Transactions are signed with multi-party computation, so the full key is never assembled on our servers or in your browser.',
   },
   {
     q: 'What happens if I lose my phone?',
@@ -33,12 +33,12 @@ export const FAQS: Faq[] = [
     a: 'A key that unlocks one of your shares. Your Device Factor key is created automatically and stays in your browser. Your Backup Factor key is one you download and keep safe. You can add more factors and remove any you no longer trust.',
   },
   {
-    q: 'Why 15 nodes in 3 clusters?',
-    a: 'Three separately governed clusters mean no single organisation ever holds Share 1. Five nodes per cluster with a 3-of-5 threshold mean each cluster keeps working if 2 nodes are down, and learns nothing if fewer than 3 are compromised.',
+    q: 'What does “t-of-n” mean?',
+    a: 'n is the number of nodes in a cluster, and t is the threshold: how many of them must work together. Any t nodes can act, so a cluster keeps working while up to n − t nodes are down. Fewer than t nodes learn nothing. The clusters are separately governed too, so no single organisation ever holds Share 1.',
   },
   {
     q: 'What does “Share 1 = F + P + R” mean?',
-    a: 'Your network share is the sum of three slices. F comes from Foundation, P from Public and R from Private. Each slice is split 3-of-5 again inside its own cluster, so using Share 1 needs 3 nodes from every cluster, 9 nodes in total, and each of them checks your login.',
+    a: 'Your network share is the sum of three slices. F comes from Foundation, P from Public and R from Private. Each slice is split t-of-n again inside its own cluster, so using Share 1 needs t nodes from every cluster, and each of them checks your login.',
   },
   {
     q: 'What is key rotation (RSS)?',
@@ -66,6 +66,6 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'What happens if Saral’s nodes go offline?',
-    a: 'Each cluster keeps working with any 3 of its 5 nodes, and the wallet picks healthy nodes automatically. If a whole cluster were down, signing would pause until it returns. Your funds stay on-chain at your address the entire time.',
+    a: 'Each cluster keeps working with any t of its n nodes, and the wallet picks healthy nodes automatically. If a whole cluster were down, signing would pause until it returns. Your funds stay on-chain at your address the entire time.',
   },
 ];

@@ -1,7 +1,7 @@
 ---
 import SectionHead from './ui/SectionHead.astro';
 import Icon from './ui/Icon.astro';
-import { QUANTUM_COLUMNS } from '../content/quantum';
+import { ALGORITHMS, QUANTUM_COLUMNS, ROADMAP } from '../content/quantum';
 
 const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn: 'link' };
 ---
@@ -12,7 +12,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     <SectionHead
       id="quantum-title"
       eyebrow="Quantum-ready"
-      eyebrowColor="#B794F6"
+      eyebrowColor="var(--c-backup)"
       title="Built for the quantum era.<br/><span class='grad-text'>Honestly.</span>"
       lead="Large quantum computers don’t exist yet, but “harvest now, decrypt later” is real. So here is exactly what is already beyond their reach, what we are upgrading next, and what depends on the blockchain itself."
     />
@@ -20,18 +20,18 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     <div class="q-hero">
       <figure class="shamir glass" data-shamir>
         <figcaption>
-          <span class="mono">Shamir 3-of-5 · illustration</span>
-          <strong data-shamir-title>2 shares: every secret is possible</strong>
+          <span class="mono">Shamir t-of-n · illustration</span>
+          <strong data-shamir-title>Fewer than t shares: every secret is possible</strong>
         </figcaption>
         <svg viewBox="0 0 520 320" role="img" aria-labelledby="shamir-desc">
           <desc id="shamir-desc">
-            A curve passes through two known shares. The secret (where the curve crosses the axis) keeps changing,
-            because with only two of three required shares every secret is equally possible.
+            A curve passes through the known shares. The secret (where the curve crosses the axis) keeps changing,
+            because with fewer than t shares every secret is equally possible.
           </desc>
           <defs>
             <linearGradient id="curve-grad" x1="0" x2="1">
-              <stop offset="0" stop-color="#B794F6"></stop>
-              <stop offset="1" stop-color="#5CC8FF"></stop>
+              <stop offset="0" stop-color="var(--c-backup)"></stop>
+              <stop offset="1" stop-color="var(--c-public)"></stop>
             </linearGradient>
           </defs>
           <g class="grid">
@@ -41,7 +41,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
           <line x1="60" y1="286" x2="505" y2="286" class="axis"></line>
           <text x="66" y="20" class="ax-label">secret</text>
           <text x="500" y="276" text-anchor="end" class="ax-label">share index →</text>
-          {[1, 2, 3].map((n) => <text x={60 + n * 130} y="306" text-anchor="middle" class="ax-label">{n}</text>)}
+          {['…', 't − 1', 't'].map((n, i) => <text x={60 + (i + 1) * 130} y="306" text-anchor="middle" class="ax-label">{n}</text>)}
           <path d="" class="curve" data-curve></path>
           <circle r="9" class="secret" data-secret cx="60" cy="150"></circle>
           <text class="secret-label" data-secret-label x="74" y="150">?</text>
@@ -54,7 +54,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
             With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate,
             for a laptop or a quantum computer.
           </p>
-          <button class="btn btn-ghost btn-sm" type="button" data-shamir-toggle aria-pressed="false">Add a 3rd share</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-shamir-toggle aria-pressed="false">Add share t</button>
         </div>
       </figure>
 
@@ -63,7 +63,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
         <h3 class="h3">The part that guards your key pieces is information-theoretically secure.</h3>
         <p>
           Threshold secret sharing doesn’t rely on a hard math problem that a faster computer could one day solve. Below the
-          threshold, the information simply isn’t there. That is why Saral splits every slice 3-of-5 across nodes
+          threshold, the information simply isn’t there. That is why Saral splits every slice <span style="white-space:nowrap">t-of-n</span> across nodes
           that never see each other’s shares.
         </p>
         <p class="honest">
@@ -73,7 +73,47 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       </div>
     </div>
 
-    <div class="q-cols" data-reveal-stagger>
+    <div class="shield" data-reveal>
+      <header>
+        <h3 class="h3">Algorithm by algorithm</h3>
+        <p>What does each job, and what a large quantum computer could do to it.</p>
+      </header>
+      <ul role="list">
+        {
+          ALGORITHMS.map((a) => (
+            <li class={`tone-${a.tone}`}>
+              <span class="alg-icon">
+                <Icon name={toneIcon[a.tone]} size={18} />
+              </span>
+              <div class="alg-name">
+                <strong>{a.name}</strong>
+                <span>{a.job}</span>
+              </div>
+              <p>{a.quantum}</p>
+              <span class="alg-status">{a.status}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="alg-note">
+        “No known attack” is the strongest claim anyone can honestly make about ML-KEM, ML-DSA and SLH-DSA. They are NIST
+        standards built to resist quantum computers, but no one can prove they will never be broken.
+      </p>
+    </div>
+
+    <ol class="road" role="list" aria-label="Road to quantum-safe transactions" data-reveal-stagger>
+      {
+        ROADMAP.map((r) => (
+          <li class={`tone-${r.tone}`}>
+            <span class="mono">{r.when}</span>
+            <strong>{r.title}</strong>
+            <p>{r.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="q-cols snap-row extra" data-reveal-stagger>
       {
         QUANTUM_COLUMNS.map((col) => (
           <article class={`q-col tone-${col.tone}`}>
@@ -93,6 +133,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
         ))
       }
     </div>
+    <button class="btn btn-ghost show-all" type="button" data-show-all="quantum">Show the details</button>
   </div>
 </section>
 
@@ -143,15 +184,15 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     height: auto;
   }
   .grid line {
-    stroke: rgba(203, 226, 214, 0.06);
+    stroke: rgb(var(--ink-rgb) / 0.06);
   }
   .axis {
-    stroke: rgba(203, 226, 214, 0.3);
+    stroke: rgb(var(--ink-rgb) / 0.3);
     stroke-width: 1.5;
   }
   .ax-label {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 14px;
     fill: var(--text-3);
   }
   .curve {
@@ -159,7 +200,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     stroke: url(#curve-grad);
     stroke-width: 3;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px rgba(183, 148, 246, 0.5));
+    filter: drop-shadow(0 0 6px rgb(var(--backup-rgb) / 0.5));
   }
   .secret {
     fill: var(--c-backup);
@@ -173,7 +214,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     dominant-baseline: middle;
   }
   .share-pt {
-    fill: #071510;
+    fill: var(--node-fill);
     stroke: var(--c-public);
     stroke-width: 3;
   }
@@ -209,12 +250,97 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
   .honest {
     padding: 14px 16px;
     border-left: 2px solid var(--c-backup);
-    background: rgba(183, 148, 246, 0.07);
+    background: rgb(var(--backup-rgb) / 0.07);
     border-radius: 0 var(--r-sm) var(--r-sm) 0;
     font-size: 0.92rem;
   }
   .honest strong {
     color: var(--text);
+  }
+
+  .shield {
+    margin-top: clamp(40px, 6vw, 72px);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    background: rgb(var(--panel-rgb) / 0.7);
+    overflow: hidden;
+  }
+  .shield header {
+    padding: 24px 24px 18px;
+  }
+  .shield header p {
+    margin-top: 4px;
+    color: var(--text-2);
+  }
+  .shield li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 190px;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 24px;
+    border-top: 1px solid var(--line);
+  }
+  .alg-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+  }
+  .alg-name strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+  .alg-name span,
+  .shield li p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+  .alg-status {
+    justify-self: end;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tone);
+  }
+  .shield .alg-note {
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+  .road {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .road li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 16px 4px 0 0;
+    border-top: 3px solid var(--tone);
+  }
+  .road .mono {
+    font-size: 0.8rem;
+    color: var(--tone);
+  }
+  .road strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .road p {
+    font-size: 0.92rem;
+    color: var(--text-2);
+  }
+  .tone-ok {
+    --tone: var(--ok);
   }
 
   .q-cols {
@@ -224,7 +350,6 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     margin-top: clamp(40px, 6vw, 72px);
   }
   .q-col {
-    --tone: var(--ok);
     padding: 24px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
@@ -264,6 +389,36 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     color: var(--text-2);
   }
 
+  .show-all {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    /* Beats the .snap-row display in global.css. */
+    :global(.js) .quantum:not(.is-open) .extra.extra.extra {
+      display: none;
+    }
+    :global(.js) .quantum:not(.is-open) .show-all {
+      display: flex;
+      width: 100%;
+      margin-top: 24px;
+    }
+    .q-cols {
+      margin-top: 24px;
+    }
+    .shield li {
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 8px 14px;
+      padding: 16px 18px;
+    }
+    .shield li p,
+    .alg-status {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .road {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 960px) {
     .q-hero,
     .q-cols {
@@ -278,10 +433,10 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
   }
   @media (max-width: 600px) {
     .ax-label {
-      font-size: 16px;
+      font-size: 25px;
     }
     .secret-label {
-      font-size: 20px;
+      font-size: 28px;
     }
   }
 </style>
@@ -326,8 +481,8 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       }
       curve?.setAttribute('d', d);
       secretDot?.setAttribute('cy', sy(s).toFixed(1));
-      secretLabel?.setAttribute('y', sy(s).toFixed(1));
-      if (secretLabel) secretLabel.textContent = state.locked ? s.toFixed(1) : '?';
+      secretLabel?.setAttribute('y', (sy(s) + (state.locked ? 24 : 0)).toFixed(1));
+      if (secretLabel) secretLabel.textContent = state.locked ? 'fixed' : '?';
     };
 
     shareEls[0]?.setAttribute('cx', String(sx(1)));
@@ -359,11 +514,11 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       state.locked = locked;
       fig.dataset.locked = String(locked);
       toggle?.setAttribute('aria-pressed', String(locked));
-      if (toggle) toggle.textContent = locked ? 'Remove the 3rd share' : 'Add a 3rd share';
-      if (title) title.textContent = locked ? '3 shares: the secret is fixed' : '2 shares: every secret is possible';
+      if (toggle) toggle.textContent = locked ? 'Remove share t' : 'Add share t';
+      if (title) title.textContent = locked ? 't shares: the secret is fixed' : 'Fewer than t shares: every secret is possible';
       if (text)
         text.textContent = locked
-          ? 'Only with the threshold (3 shares from the same cluster and the same round) is the curve fixed. That is why Saral never lets 3 shares meet in one place.'
+          ? 'Only with the threshold (t shares from the same cluster and the same round) is the curve fixed. That is why Saral never lets t shares meet in one place.'
           : 'With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate, for a laptop or a quantum computer.';
       if (locked) {
         wander?.pause();
@@ -389,6 +544,18 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     let h = 0;
     let raf = 0;
     let visible = false;
+    let rgb = '';
+    let strength = 1;
+    const readTheme = () => {
+      const root = document.documentElement;
+      rgb = getComputedStyle(root).getPropertyValue('--backup-rgb').trim();
+      strength = root.dataset.theme === 'light' ? 1.8 : 1;
+    };
+    readTheme();
+    window.addEventListener('saral:theme', () => {
+      readTheme();
+      if (!visible || prefersReducedMotion) frame(0);
+    });
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const resize = () => {
       w = canvas.clientWidth;
@@ -407,7 +574,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
           const x = gx + Math.sin(gy * 0.02 + t) * 3;
           const y = gy + wave * 3;
           const a = 0.08 + 0.12 * ((wave + 2) / 4);
-          ctx.fillStyle = `rgba(183, 148, 246, ${a.toFixed(3)})`;
+          ctx.fillStyle = `rgb(${rgb} / ${(a * strength).toFixed(3)})`;
           ctx.fillRect(x, y, 1.6, 1.6);
         }
       }

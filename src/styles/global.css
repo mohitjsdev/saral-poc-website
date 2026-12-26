@@ -76,8 +76,8 @@ ol[role='list'] {
 }
 
 ::selection {
-  background: rgba(61, 220, 151, 0.35);
-  color: #fff;
+  background: rgb(var(--green-rgb) / 0.35);
+  color: var(--text);
 }
 
 :focus-visible {
@@ -105,9 +105,9 @@ html.lenis body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1200px 700px at 85% -10%, rgba(46, 139, 99, 0.16), transparent 60%),
-    radial-gradient(900px 600px at -10% 30%, rgba(92, 200, 255, 0.06), transparent 60%),
-    radial-gradient(900px 700px at 110% 70%, rgba(255, 181, 71, 0.05), transparent 60%),
+    radial-gradient(1200px 700px at 85% -10%, rgb(var(--green-rgb) / 0.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 30%, rgb(var(--public-rgb) / 0.06), transparent 60%),
+    radial-gradient(900px 700px at 110% 70%, rgb(var(--private-rgb) / 0.05), transparent 60%),
     var(--bg-0);
 }
 .page-bg::after {
@@ -153,7 +153,7 @@ html.lenis body {
   padding: 10px 16px;
   border-radius: var(--r-sm);
   background: var(--brand-400);
-  color: #04120b;
+  color: var(--on-c);
   font-weight: 600;
   transform: translateY(-160%);
   transition: transform 0.2s var(--ease-out);
@@ -229,13 +229,6 @@ html.lenis body {
   color: transparent;
 }
 
-.mint-text {
-  background: linear-gradient(120deg, #f2fbf6 0%, #3ddc97 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* ---------- Buttons ---------- */
 .btn {
   --btn-bg: transparent;
@@ -269,14 +262,14 @@ html.lenis body {
 .btn-primary {
   background: linear-gradient(135deg, #52e8a6 0%, #2ebd7f 55%, #23905f 100%);
   color: #03130b;
-  box-shadow: 0 10px 30px -10px rgba(61, 220, 151, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 30px -10px rgb(var(--green-rgb) / 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 40px -10px rgba(61, 220, 151, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 16px 40px -10px rgb(var(--green-rgb) / 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .btn-ghost {
-  background: rgba(233, 245, 238, 0.04);
+  background: rgb(var(--ink-rgb) / 0.04);
   border-color: var(--line-strong);
   color: var(--text);
   backdrop-filter: blur(10px);
@@ -284,11 +277,11 @@ html.lenis body {
 }
 .btn-ghost:hover {
   transform: translateY(-2px);
-  border-color: rgba(61, 220, 151, 0.5);
-  background: rgba(61, 220, 151, 0.08);
+  border-color: rgb(var(--green-rgb) / 0.5);
+  background: rgb(var(--green-rgb) / 0.08);
 }
 .btn-sm {
-  height: 42px;
+  height: 44px;
   padding: 0 18px;
   font-size: 0.92rem;
 }
@@ -311,7 +304,7 @@ html.lenis body {
   padding: 0 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line-strong);
-  background: rgba(233, 245, 238, 0.04);
+  background: rgb(var(--ink-rgb) / 0.04);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.04em;
@@ -335,7 +328,7 @@ html.lenis body {
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.85rem;
-  color: #04120b;
+  color: var(--on-c);
   background: var(--tag, var(--brand-400));
   box-shadow: 0 0 18px -2px var(--tag, var(--brand-400));
 }
@@ -353,7 +346,61 @@ html.lenis body {
   justify-items: center;
 }
 
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .lead {
+    font-size: 1.08rem;
+  }
+
+  /* A row of cards that swipes sideways; the next card peeks in. */
+  .snap-row.snap-row.snap-row {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 4px var(--gutter) 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .snap-row.snap-row.snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-row.snap-row.snap-row > * {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Glows are expensive to repaint on phones. */
+  svg * {
+    filter: none !important;
+  }
+}
+@media (max-width: 1020px) {
+  /* So is backdrop blur: use solid surfaces instead. */
+  * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass {
+    background: var(--surface-flat);
+  }
+}
+
+/* Set by motion.ts */
+.is-offscreen *,
+.is-offscreen *::before,
+.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
 /* ---------- Motion preferences ---------- */
+[data-theme='light'] .page-bg::after {
+  content: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
