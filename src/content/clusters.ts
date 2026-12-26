@@ -17,7 +17,7 @@ export const CLUSTERS: Cluster[] = [
     id: 'foundation',
     name: 'Foundation',
     letter: 'F',
-    color: '#3DDC97',
+    color: 'var(--c-foundation)',
     tagline: 'Checks that it’s really you',
     summary:
       'When you sign in with Google or an email code, at least t of the n Foundation nodes must agree it’s you. Together they derive your login key, which only unlocks your encrypted wallet data and can never move funds. The cluster also holds slice F of your network share.',
@@ -33,7 +33,7 @@ export const CLUSTERS: Cluster[] = [
     id: 'public',
     name: 'Public',
     letter: 'P',
-    color: '#5CC8FF',
+    color: 'var(--c-public)',
     tagline: 'An independent second opinion',
     summary:
       'A separately governed cluster with its own on-chain registry, owner keys and node keys. Before it helps with anything, it checks your login again on its own. It never trusts the Foundation’s word. It holds slice P of your network share.',
@@ -49,7 +49,7 @@ export const CLUSTERS: Cluster[] = [
     id: 'private',
     name: 'Private',
     letter: 'R',
-    color: '#FFB547',
+    color: 'var(--c-private)',
     tagline: 'The third lock',
     summary:
       'A third, separately governed cluster that holds slice R. Even if the other two clusters were combined, they would hold an incomplete share that is mathematically useless without this one.',

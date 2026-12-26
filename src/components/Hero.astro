@@ -1,6 +1,6 @@
 ---
 import Icon from './ui/Icon.astro';
-import { HERO_STATS, SITE } from '../content/site';
+import { SITE } from '../content/site';
 import { CLUSTERS } from '../content/clusters';
 
 ---
@@ -45,16 +45,38 @@ import { CLUSTERS } from '../content/clusters';
   </div>
 
   <div class="container">
-    <dl class="hero-stats intro" style="--d:0.55s">
-      {
-        HERO_STATS.map((s) => (
-          <div>
-            <dt>{s.label}</dt>
-            <dd>{s.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
+    <ul class="hero-stats intro" role="list" style="--d:0.45s">
+      <li>
+        <div class="stat-art dots" aria-hidden="true">
+          <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><b>…</b><i class="rest"></i>
+          <span class="stat-lock"><Icon name="unlock" size={18} /></span>
+        </div>
+        <div>
+          <strong>t-of-n</strong>
+          <p>Any t of n nodes in a cluster must agree. Fewer learn nothing.</p>
+        </div>
+      </li>
+      <li>
+        <div class="stat-art" aria-hidden="true">
+          <svg class="stat-ring" viewBox="0 0 64 64">
+            {CLUSTERS.map((c, i) => <circle cx="32" cy="32" r="24" pathLength="300" stroke={c.color} style={`--i:${i}`} />)}
+          </svg>
+        </div>
+        <div>
+          <strong>F + P + R</strong>
+          <p>Independent clusters, joined into one network share.</p>
+        </div>
+      </li>
+      <li>
+        <div class="stat-art words" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div>
+          <strong>Zero</strong>
+          <p>Seed phrases to write down, hide or lose.</p>
+        </div>
+      </li>
+    </ul>
   </div>
 
   <a class="scroll-hint" href="#why" aria-label="Scroll to learn more">
@@ -78,8 +100,8 @@ import { CLUSTERS } from '../content/clusters';
     inset: 0;
     z-index: -2;
     background:
-      radial-gradient(600px 420px at 70% 45%, rgba(61, 220, 151, 0.18), transparent 70%),
-      radial-gradient(500px 360px at 85% 70%, rgba(92, 200, 255, 0.1), transparent 70%);
+      radial-gradient(600px 420px at 70% 45%, rgb(var(--green-rgb) / 0.18), transparent 70%),
+      radial-gradient(500px 360px at 85% 70%, rgb(var(--public-rgb) / 0.1), transparent 70%);
   }
   .hero-canvas {
     width: 100%;
@@ -96,8 +118,8 @@ import { CLUSTERS } from '../content/clusters';
     z-index: -1;
     pointer-events: none;
     background:
-      linear-gradient(90deg, rgba(3, 8, 6, 0.92) 0%, rgba(3, 8, 6, 0.55) 38%, rgba(3, 8, 6, 0) 62%),
-      linear-gradient(180deg, rgba(3, 8, 6, 0) 70%, var(--bg-0) 100%);
+      linear-gradient(90deg, rgb(var(--bg-rgb) / 0.92) 0%, rgb(var(--bg-rgb) / 0.55) 38%, rgb(var(--bg-rgb) / 0) 62%),
+      linear-gradient(180deg, rgb(var(--bg-rgb) / 0) 70%, var(--bg-0) 100%);
   }
 
   .scene-labels {
@@ -114,8 +136,8 @@ import { CLUSTERS } from '../content/clusters';
     gap: 8px;
     padding: 6px 11px;
     border-radius: var(--r-pill);
-    border: 1px solid color-mix(in srgb, var(--c, #cbe2d6) 35%, transparent);
-    background: rgba(3, 8, 6, 0.6);
+    border: 1px solid color-mix(in srgb, var(--c, var(--mint)) 35%, transparent);
+    background: rgb(var(--bg-rgb) / 0.6);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font-family: var(--font-mono);
@@ -178,45 +200,210 @@ import { CLUSTERS } from '../content/clusters';
 
   .hero-stats {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1px;
-    margin: 56px 0 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 44px 0 0;
+  }
+  .hero-stats li {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px 16px 16px;
     border-radius: var(--r-lg);
-    overflow: hidden;
     border: 1px solid var(--line);
-    background: var(--line);
+    background: rgb(var(--panel-rgb) / 0.78);
   }
-  .hero-stats > div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 2px;
-    padding: 18px 20px;
-    background: rgba(5, 13, 10, 0.78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  .hero-stats dd {
-    margin: 0;
+  .hero-stats strong {
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.15;
+    white-space: nowrap;
   }
-  .hero-stats dt {
-    font-size: 0.82rem;
+  .hero-stats p {
+    margin-top: 2px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .stat-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 76px;
+    border-radius: var(--r-md);
+    background: rgb(var(--ink-rgb) / 0.05);
+  }
+  /* t-of-n: nodes light up one by one, then the lock opens. */
+  .dots {
+    padding-bottom: 26px;
+  }
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--c-foundation);
+    position: relative;
+  }
+  .dots i::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 50%;
+    background: var(--c-foundation);
+    animation: dot-on 5s calc(var(--i, 0) * 0.45s) infinite both;
+  }
+  .dots .rest {
+    border-color: var(--text-3);
+  }
+  .dots .rest::after {
+    content: none;
+  }
+  .dots b {
+    line-height: 1;
     color: var(--text-3);
+  }
+  .stat-lock {
+    position: absolute;
+    bottom: 10px;
+    color: var(--c-foundation);
+    animation: lock-on 5s infinite both;
+  }
+  .stat-ring {
+    width: 60px;
+    height: 60px;
+  }
+  .stat-ring circle {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 78 222;
+    stroke-dashoffset: calc(var(--i) * -100);
+    transform-origin: 50% 50%;
+    animation: slice-in 5s calc(var(--i) * 0.3s) infinite both;
+  }
+  .words {
+    display: grid;
+    grid-template-columns: repeat(3, 20px);
+    align-content: center;
+    gap: 9px 6px;
+  }
+  .words i {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--text-3);
+    opacity: 0.55;
+  }
+  .words::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: var(--danger);
+    transform-origin: 0 50%;
+    animation: strike 5s infinite both;
+  }
+  /* Runs only while the cards are on screen (see the script below). */
+  .hero-stats:not(.in-view) :is(.dots i, .words)::after,
+  .hero-stats:not(.in-view) :is(.stat-lock, .stat-ring circle) {
+    animation-play-state: paused;
+  }
+  @keyframes dot-on {
+    0%,
+    6% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    14%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes lock-on {
+    0%,
+    30% {
+      opacity: 0.15;
+      transform: scale(0.8);
+    }
+    38%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    96%,
+    100% {
+      opacity: 0.15;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes slice-in {
+    0% {
+      opacity: 0;
+      transform: rotate(-70deg) scale(1.25);
+    }
+    16%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    97%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes strike {
+    0%,
+    20% {
+      transform: rotate(-16deg) scaleX(0);
+    }
+    34%,
+    90% {
+      transform: rotate(-16deg) scaleX(1);
+      opacity: 1;
+    }
+    97%,
+    100% {
+      transform: rotate(-16deg) scaleX(1);
+      opacity: 0;
+    }
+  }
+  /* Reduced motion: show the finished state. */
+  @media (prefers-reduced-motion: reduce) {
+    .dots i::after,
+    .stat-lock,
+    .stat-ring circle,
+    .words::after {
+      animation: none;
+    }
+    .words::after {
+      transform: rotate(-16deg);
+    }
   }
 
   .scroll-hint {
     position: absolute;
     left: 50%;
-    bottom: 8px;
+    bottom: -8px;
     translate: -50% 0;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     color: var(--text-3);
     animation: bob 2.4s ease-in-out infinite;
   }
@@ -230,12 +417,10 @@ import { CLUSTERS } from '../content/clusters';
     from {
       opacity: 0;
       transform: translateY(22px);
-      filter: blur(6px);
     }
     to {
       opacity: 1;
       transform: none;
-      filter: none;
     }
   }
   @keyframes bob {
@@ -246,39 +431,33 @@ import { CLUSTERS } from '../content/clusters';
 
   @media (max-width: 900px) {
     .hero-fade {
-      /* The network sits in the top band; fade it out behind the headline. */
-      background: linear-gradient(
-        180deg,
-        rgba(3, 8, 6, 0) 0%,
-        rgba(3, 8, 6, 0.1) 30%,
-        rgba(3, 8, 6, 0.72) 44%,
-        rgba(3, 8, 6, 0.9) 62%,
-        var(--bg-0) 100%
-      );
+      background: radial-gradient(500px 420px at 60% 16%, rgb(var(--green-rgb) / 0.14), transparent 70%);
+      z-index: -3;
     }
     .scene-labels {
       display: none;
+    }
+    /* Draw only the band above the headline, not the whole tall hero. */
+    .hero-scene {
+      bottom: auto;
+      height: calc(var(--nav-h) + 30svh + 24px);
+      background: none;
     }
     .hero {
       padding-top: calc(var(--nav-h) + 30svh);
     }
     .hero-stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 32px;
     }
-    .hero-stats > div:nth-child(n + 4) {
+    .scroll-hint {
       display: none;
     }
   }
   @media (max-width: 520px) {
-    .hero-stats {
-      margin-top: 36px;
-    }
-    .hero-stats > div {
-      padding: 14px 12px;
-    }
-    .hero-stats dd {
-      font-size: 1.3rem;
-      white-space: nowrap;
+    .hero-copy {
+      gap: 20px;
     }
     .hero-ctas .btn {
       flex: 1 1 100%;
@@ -289,6 +468,9 @@ import { CLUSTERS } from '../content/clusters';
 <script>
   import { prefersReducedMotion } from '../scripts/motion';
   import { CLUSTERS } from '../content/clusters';
+
+  const stats = document.querySelector('.hero-stats');
+  if (stats) new IntersectionObserver(([entry]) => stats.classList.toggle('in-view', entry.isIntersecting)).observe(stats);
 
   const host = document.querySelector<HTMLElement>('[data-hero-scene]');
   const canvas = host?.querySelector('canvas');

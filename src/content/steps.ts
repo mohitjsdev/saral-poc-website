@@ -4,7 +4,7 @@ export const KEY_PIECES = [
     id: 'login',
     title: 'Login key',
     badge: 'Foundation · t-of-n',
-    color: '#9AD8FF',
+    color: 'var(--c-login)',
     body: 'Derived from your Google or email sign-in by the Foundation cluster. It proves it’s you and unlocks your encrypted wallet data. It is not a wallet key and can never sign a transaction.',
   },
   {
@@ -18,14 +18,14 @@ export const KEY_PIECES = [
     id: 'share2',
     title: 'Share 2: device share',
     badge: 'Your browser',
-    color: '#F2FBF6',
+    color: 'var(--c-device)',
     body: 'Created in your browser when you set up your wallet and locked with your Device Factor key. That key never leaves your device.',
   },
   {
     id: 'backup',
     title: 'Backup Factor key',
     badge: 'Your file',
-    color: '#B794F6',
+    color: 'var(--c-backup)',
     body: 'Unlocks your wallet on a new phone or laptop. Download it as a file and keep it offline. Add more than one if you like, and remove any you no longer trust.',
   },
 ];

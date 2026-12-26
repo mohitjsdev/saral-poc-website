@@ -18,13 +18,4 @@ export const NAV_LINKS = [
   { href: '#faq', label: 'FAQ' },
 ];
 
-/** t = threshold, n = nodes per cluster. The site never shows the real counts. */
-export const HERO_STATS = [
-  { value: 't-of-n', label: 'nodes must agree, per cluster' },
-  { value: 'F + P + R', label: 'independent clusters' },
-  { value: 'Zero', label: 'seed phrases' },
-  { value: 'n', label: 'nodes in each cluster' },
-  { value: 't', label: 'threshold to act' },
-];
-
 export const NETWORKS = ['MST Mainnet', 'Ethereum', 'BNB Smart Chain'];

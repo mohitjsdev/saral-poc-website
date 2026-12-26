@@ -3,21 +3,17 @@ import SectionHead from './ui/SectionHead.astro';
 import Icon from './ui/Icon.astro';
 import { HOW_STEPS } from '../content/steps';
 import { CLUSTERS } from '../content/clusters';
+import { clusterDots } from '../content/illustration';
 
 // Stage layout (SVG viewBox 0 0 600 540)
-const pentagon = (cx: number, cy: number, rad = 48) =>
-  Array.from({ length: 5 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-    return { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) };
-  });
 const centers = [
   { x: 300, y: 118 },
   { x: 138, y: 372 },
   { x: 462, y: 372 },
 ];
-const clusters = CLUSTERS.map((c, i) => ({ ...c, center: centers[i], nodes: pentagon(centers[i].x, centers[i].y) }));
-const verified = [0, 1, 3]; // Foundation nodes that verify the login in step 1
-const selected = [0, 2, 3]; // nodes chosen for signing in step 4
+const clusters = CLUSTERS.map((c, i) => ({ ...c, center: centers[i], nodes: clusterDots(centers[i].x, centers[i].y, 48) }));
+const verified = [0, 1, 3, 5]; // Foundation nodes that verify the login in step 1
+const selected = [0, 2, 3, 5]; // nodes chosen for signing in step 4
 
 const core = { x: 300, y: 282, r: 40 };
 // Link from the edge of a cluster halo (r=72) to the edge of the core ring (r=48).
@@ -47,7 +43,7 @@ const arcs = CLUSTERS.map((c, i) => {
     <SectionHead
       id="how-title"
       eyebrow="How it works"
-      title="From sign-in to signature,<br/>in four steps."
+      title="From sign‑in to signature,<br/>in four steps."
       lead="It feels like any app you already use. Underneath, independent clusters and your device do the work together, and none of them ever sees the whole key."
     />
   </div>
@@ -57,11 +53,11 @@ const arcs = CLUSTERS.map((c, i) => {
       <figure class="how-stage glass" data-how-stage data-step="1">
         <svg viewBox="0 0 600 540" role="img" aria-label="Animated diagram of the current step">
           <!-- links -->
-          <path class="link flow" data-on="1" d="M150 100 C 200 96, 220 110, 246 116" stroke="#9AD8FF"></path>
+          <path class="link flow" data-on="1" d="M150 100 C 200 96, 220 110, 246 116" stroke="var(--c-login)"></path>
           {links.map((l) => <path class="link flow" data-on="2 4" d={l.d} stroke={l.color} />)}
-          <path class="link flow" data-on="2 4" d="M300 450 L 300 332" stroke="#F2FBF6"></path>
-          <path class="link flow" data-on="3" d="M488 498 Q 384 478 326 320" stroke="#B794F6"></path>
-          <path class="link flow" data-on="4" d="M336 258 Q 430 200 470 118" stroke="#3DDC97"></path>
+          <path class="link flow" data-on="2 4" d="M300 450 L 300 332" stroke="var(--c-device)"></path>
+          <path class="link flow" data-on="3" d="M488 498 Q 384 478 326 320" stroke="var(--c-backup)"></path>
+          <path class="link flow" data-on="4" d="M336 258 Q 430 200 470 118" stroke="var(--c-foundation)"></path>
 
           <!-- clusters -->
           {
@@ -102,10 +98,9 @@ const arcs = CLUSTERS.map((c, i) => {
             <rect x="30" y="74" width="120" height="52" rx="14"></rect>
             <circle cx="56" cy="100" r="11"></circle>
             <path d="M48 113c2-5 5-7 8-7s6 2 8 7" fill="none"></path>
-            <text x="74" y="96" class="tiny">Sign in</text>
-            <text x="74" y="112" class="tiny dim">Google · email</text>
+            <text x="76" y="105" class="tiny">Sign in</text>
           </g>
-          <g class="chip-svg" data-on="1">
+          <g class="chip-svg login-chip" data-on="1">
             <rect x="30" y="140" width="120" height="30" rx="15"></rect>
             <text x="90" y="160" text-anchor="middle">login key ✓</text>
           </g>
@@ -114,7 +109,7 @@ const arcs = CLUSTERS.map((c, i) => {
           <g class="device" data-on="2 3 4">
             <rect x="284" y="452" width="32" height="54" rx="7"></rect>
             <path d="M295 498h10"></path>
-            <text x="300" y="526" text-anchor="middle" class="tiny">Share 2 · your device</text>
+            <text x="300" y="526" text-anchor="middle" class="tiny keep">Your device</text>
           </g>
 
           <!-- address -->
@@ -128,22 +123,21 @@ const arcs = CLUSTERS.map((c, i) => {
             <rect x="488" y="470" width="100" height="56" rx="12"></rect>
             <circle cx="508" cy="502" r="7"></circle>
             <path d="m513 497 10-10m-3 0 3 3"></path>
-            <text x="530" y="494" class="tiny">Backup</text>
-            <text x="530" y="510" class="tiny dim">.json</text>
+            <text x="530" y="503" class="tiny">Backup</text>
           </g>
 
           <!-- signature -->
           <g class="sig" data-on="4">
             <rect x="420" y="62" width="150" height="54" rx="14"></rect>
             <path d="M436 96c6-14 10-16 12-6s3 12 7 0 6-14 9-3 4 9 8 2 5-6 8-1"></path>
-            <text x="532" y="94" text-anchor="middle" class="tiny">signed ✓</text>
+            <text x="535" y="94" text-anchor="middle" class="tiny">signed ✓</text>
           </g>
         </svg>
         <figcaption class="mono" data-how-caption>Step 01 · Sign in</figcaption>
       </figure>
     </div>
 
-    <ol class="how-steps" role="list">
+    <ol class="how-steps snap-row" role="list" data-how-steps>
       {
         HOW_STEPS.map((s, i) => (
           <li class="how-step" data-how-step={i + 1}>
@@ -222,7 +216,7 @@ const arcs = CLUSTERS.map((c, i) => {
     stroke-width: 1;
   }
   .cluster .node circle {
-    fill: #071510;
+    fill: var(--node-fill);
     stroke: var(--c);
     stroke-width: 2;
     transition:
@@ -231,7 +225,7 @@ const arcs = CLUSTERS.map((c, i) => {
   }
   .cl-name {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 15px;
     fill: var(--c);
   }
   .cl-letter {
@@ -252,8 +246,8 @@ const arcs = CLUSTERS.map((c, i) => {
     opacity: 0.35;
   }
   .core-track {
-    fill: rgba(3, 8, 6, 0.8);
-    stroke: rgba(203, 226, 214, 0.1);
+    fill: rgb(var(--bg-rgb) / 0.8);
+    stroke: rgb(var(--ink-rgb) / 0.1);
     stroke-width: 12;
   }
   .core-arc {
@@ -270,37 +264,34 @@ const arcs = CLUSTERS.map((c, i) => {
   .login rect,
   .backup rect,
   .sig rect {
-    fill: rgba(233, 245, 238, 0.04);
+    fill: rgb(var(--ink-rgb) / 0.04);
     stroke-width: 1.5;
   }
   .login rect {
-    stroke: #9ad8ff;
+    stroke: var(--c-login);
   }
   .login circle,
   .login path {
     fill: none;
-    stroke: #9ad8ff;
+    stroke: var(--c-login);
     stroke-width: 1.8;
   }
   .tiny {
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: 15px;
     fill: var(--text);
   }
-  .tiny.dim {
-    fill: var(--text-3);
-  }
   .chip-svg rect {
-    fill: rgba(61, 220, 151, 0.1);
-    stroke: rgba(61, 220, 151, 0.55);
+    fill: rgb(var(--green-rgb) / 0.1);
+    stroke: rgb(var(--green-rgb) / 0.55);
   }
   .chip-svg text {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 15px;
     fill: var(--brand-400);
   }
   .addr rect {
-    fill: rgba(233, 245, 238, 0.05);
+    fill: rgb(var(--ink-rgb) / 0.05);
     stroke: var(--line-strong);
   }
   .addr text {
@@ -308,23 +299,23 @@ const arcs = CLUSTERS.map((c, i) => {
   }
   .device rect,
   .device path {
-    fill: rgba(242, 251, 246, 0.06);
-    stroke: #f2fbf6;
+    fill: rgb(var(--device-rgb) / 0.06);
+    stroke: var(--c-device);
     stroke-width: 1.8;
   }
   .backup rect,
   .backup circle,
   .backup path {
-    stroke: #b794f6;
+    stroke: var(--c-backup);
     fill: none;
     stroke-width: 1.8;
   }
   .backup rect {
-    fill: rgba(183, 148, 246, 0.07);
+    fill: rgb(var(--backup-rgb) / 0.07);
   }
   .sig rect {
     stroke: var(--brand-400);
-    fill: rgba(61, 220, 151, 0.08);
+    fill: rgb(var(--green-rgb) / 0.08);
   }
   .sig path {
     fill: none;
@@ -397,7 +388,7 @@ const arcs = CLUSTERS.map((c, i) => {
     }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1020px) {
     .how-layout {
       grid-template-columns: 1fr;
     }
@@ -406,11 +397,11 @@ const arcs = CLUSTERS.map((c, i) => {
       z-index: 2;
     }
     .how-stage {
-      max-width: 440px;
+      max-width: 560px;
       margin-inline: auto;
       /* Opaque on small screens: the steps scroll underneath the sticky stage. */
-      background: #050c09;
-      box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.85);
+      background: var(--bg-1);
+      box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.35);
     }
     .how-step {
       min-height: 62svh;
@@ -418,26 +409,69 @@ const arcs = CLUSTERS.map((c, i) => {
       padding-bottom: 12vh;
     }
   }
+  /* Phones: swipe through the steps below the diagram. */
+  @media (max-width: 760px) {
+    .how-stage-wrap {
+      position: static;
+      min-width: 0;
+    }
+    .how-stage {
+      box-shadow: none;
+    }
+    .how-steps {
+      min-width: 0;
+    }
+    .how-step {
+      min-height: 0;
+      align-content: start;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      background: var(--card);
+      opacity: 1;
+    }
+    .how-step::before {
+      content: none;
+    }
+    .how-step.is-active {
+      border-color: rgb(var(--green-rgb) / 0.45);
+    }
+  }
+  /* The 600-wide diagram is drawn at under half size here: keep the few
+     labels that matter, large, and let the icons speak for the rest. */
   @media (max-width: 600px) {
     .how-stage figcaption {
       position: static;
       padding: 6px 6px 0;
+      font-size: 0.8rem;
     }
     .cl-name,
-    .cl-letter {
-      font-size: 18px;
+    .cl-letter,
+    .tiny.keep {
+      font-size: 26px;
     }
     .core-text {
-      font-size: 17px;
+      font-size: 26px;
+      transform: translateY(74px);
+      paint-order: stroke;
+      stroke: var(--bg-1);
+      stroke-width: 8px;
     }
-    .tiny {
-      font-size: 15px;
-    }
-    .tiny.dim {
+    .tiny:not(.keep),
+    .login-chip,
+    .addr {
       display: none;
     }
-    .chip-svg text {
-      font-size: 15px;
+    .login circle,
+    .login path {
+      transform: translateX(34px);
+    }
+    .backup circle,
+    .backup path {
+      transform: translateX(28px);
+    }
+    .sig path {
+      transform: translateX(27px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -469,14 +503,35 @@ const arcs = CLUSTERS.map((c, i) => {
   setStep(1);
   // On small screens the stage is sticky above the text, so a step becomes
   // active a little later: when its text is clearly visible below the stage.
-  const small = window.matchMedia('(max-width: 900px)');
+  const small = window.matchMedia('(max-width: 1020px)');
+  // Phones: the steps are a sideways row, so swiping picks the step.
+  const swipe = window.matchMedia('(max-width: 760px)');
+  const row = document.querySelector<HTMLElement>('[data-how-steps]');
+  let swipeFrame = 0;
+  row?.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(swipeFrame);
+      swipeFrame = requestAnimationFrame(() => {
+        if (!swipe.matches) return;
+        const middle = row.getBoundingClientRect().left + row.clientWidth / 2;
+        const step = steps.find((s) => {
+          const box = s.getBoundingClientRect();
+          return box.left <= middle && box.right >= middle;
+        });
+        if (step && stage?.dataset.step !== step.dataset.howStep) setStep(Number(step.dataset.howStep));
+      });
+    },
+    { passive: true },
+  );
+
   steps.forEach((step) => {
     ScrollTrigger.create({
       trigger: step,
       start: () => (small.matches ? 'top 50%' : 'top 60%'),
       end: () => (small.matches ? 'bottom 50%' : 'bottom 60%'),
       onToggle: (self) => {
-        if (self.isActive) setStep(Number(step.dataset.howStep));
+        if (self.isActive && !swipe.matches) setStep(Number(step.dataset.howStep));
       },
     });
   });

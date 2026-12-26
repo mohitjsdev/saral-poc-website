@@ -13,7 +13,7 @@ import SectionHead from './ui/SectionHead.astro';
       lead="Write down 24 words and pray, or hand your keys to an exchange and pray harder. Saral removes the single point of failure completely."
     />
 
-    <div class="why-grid" data-reveal-stagger>
+    <div class="why-grid snap-row" data-reveal-stagger>
       <article class="why-card bad">
         <div class="why-icon"><Icon name="seed" /></div>
         <h3 class="h3">Seed-phrase wallets</h3>
@@ -62,7 +62,7 @@ import SectionHead from './ui/SectionHead.astro';
     padding: 30px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.022);
+    background: var(--card);
     overflow: hidden;
   }
   .why-card p {
@@ -78,7 +78,7 @@ import SectionHead from './ui/SectionHead.astro';
     height: 52px;
     border-radius: 16px;
     border: 1px solid var(--line-strong);
-    background: rgba(233, 245, 238, 0.04);
+    background: rgb(var(--ink-rgb) / 0.04);
     color: var(--text-2);
   }
   .why-card ul {
@@ -97,10 +97,10 @@ import SectionHead from './ui/SectionHead.astro';
     color: var(--danger);
   }
   .good {
-    border-color: rgba(61, 220, 151, 0.35);
+    border-color: rgb(var(--green-rgb) / 0.35);
     background:
-      radial-gradient(400px 220px at 80% 0%, rgba(61, 220, 151, 0.16), transparent 70%),
-      linear-gradient(180deg, rgba(61, 220, 151, 0.07), rgba(61, 220, 151, 0.015));
+      radial-gradient(400px 220px at 80% 0%, rgb(var(--green-rgb) / 0.16), transparent 70%),
+      linear-gradient(180deg, rgb(var(--green-rgb) / 0.07), rgb(var(--green-rgb) / 0.015));
     box-shadow: var(--glow-mint);
   }
   .good li {
@@ -110,7 +110,7 @@ import SectionHead from './ui/SectionHead.astro';
     color: var(--brand-400);
   }
   .good .why-icon {
-    border-color: rgba(61, 220, 151, 0.4);
+    border-color: rgb(var(--green-rgb) / 0.4);
   }
   .good::after {
     content: '';

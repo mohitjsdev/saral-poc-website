@@ -1,6 +1,8 @@
 # Saral website v2: mobile, light theme, smoother motion, quantum section
 
-Status: **waiting for approval. No v2 code has been written.**
+Status: **built.** Decisions: dark is the default theme, diagrams draw an illustrative number of dots, and the wallet team confirmed that ML-KEM and ML-DSA work is under way.
+
+Changes from this plan: SLH-DSA is labelled "Standard, for reference", because nobody has confirmed that Saral is evaluating it.
 The v1 plan and the claims policy stay in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Goals
@@ -126,7 +128,7 @@ Step 3 needs two things outside this website:
 
 Each phase is a separate commit, so any one can be reviewed or undone alone.
 
-## Decisions needed
+## Decisions needed (all answered)
 
 | # | Question | Recommendation |
 |---|---|---|

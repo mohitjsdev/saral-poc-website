@@ -116,6 +116,14 @@ saral-website/
 
 To change text, edit `src/content/*.ts`; layout and animation code stays untouched. Each threat, FAQ entry and comparison row is one object in those files.
 
+## Themes
+
+The site is dark by default. Visitors can pick light, dark or system in the nav, and the choice is kept in `localStorage`. `public/theme.js` sets the theme before the first paint; it is a separate file because the security policy blocks inline scripts. All colours live in `src/styles/tokens.css`, one set per theme. Use those tokens in components, not fixed colours. The 3D scenes read the same tokens and update when the theme changes.
+
+## Diagram dots
+
+Diagrams draw an illustrative number of dots per cluster, set in `src/content/illustration.ts`. Never set it to the real node count or threshold.
+
 ## Brand guard
 
 One brand rule is enforced by the build: a specific third-party product name must never appear anywhere in the website. `scripts/check-brand.mjs` runs after every `npm run build`. It checks file names and contents (case-insensitive) in `src/`, `public/`, `scripts/`, `dist/` and the root config and docs, and fails the build if it finds the banned word. The script builds the word from character codes, so the word itself never appears in this folder.
@@ -179,7 +187,7 @@ The CSP allows only same-origin scripts. The page has no inline scripts apart fr
 - With `prefers-reduced-motion`, scroll reveals and the scrubbed animations are turned off, and every step stays readable.
 - Fonts (Inter, Space Grotesk, JetBrains Mono) are self-hosted through Fontsource. The page makes no third-party requests.
 - Keyboard support: skip link, visible focus, the threat simulator is a tablist (arrow keys, Home and End), the FAQ uses native `<details>`, the mobile menu closes with Escape. Diagrams have text alternatives.
-- Checked at 1440 × 900 (desktop) and 390 × 844 (phone). On phones the comparison table turns into one card per row, and the diagrams switch to larger, shorter labels.
+- Checked in both themes at widths of 320, 360, 390, 414, 768, 1024 and 1440 px. On phones, long card lists swipe sideways, long lists open with a button, and diagrams switch to larger, shorter labels.
 
 ## Social card and touch icon
 

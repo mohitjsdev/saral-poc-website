@@ -3,11 +3,11 @@ import SectionHead from './ui/SectionHead.astro';
 import Icon from './ui/Icon.astro';
 
 const shares = [
-  { id: 'F', label: 'Slice F', color: '#3DDC97', fp: '3c9a…e1f2' },
-  { id: 'P', label: 'Slice P', color: '#5CC8FF', fp: 'b71d…0a94' },
-  { id: 'R', label: 'Slice R', color: '#FFB547', fp: '58e0…c3d7' },
-  { id: 'D', label: 'Device share', color: '#F2FBF6', fp: 'e4a2…19bb' },
-  { id: 'B', label: 'Backup share', color: '#B794F6', fp: '0f6c…7e25' },
+  { id: 'F', label: 'Slice F', color: 'var(--c-foundation)', fp: '3c9a…e1f2' },
+  { id: 'P', label: 'Slice P', color: 'var(--c-public)', fp: 'b71d…0a94' },
+  { id: 'R', label: 'Slice R', color: 'var(--c-private)', fp: '58e0…c3d7' },
+  { id: 'D', label: 'Device share', color: 'var(--c-device)', fp: 'e4a2…19bb' },
+  { id: 'B', label: 'Backup share', color: 'var(--c-backup)', fp: '0f6c…7e25' },
 ];
 
 const triggers = [
@@ -61,7 +61,7 @@ const triggers = [
       </div>
     </div>
 
-    <div class="rot-explain" data-reveal-stagger>
+    <div class="rot-explain snap-row" data-reveal-stagger>
       <article>
         <span class="chip"><span class="dot"></span>RSS · your shares</span>
         <h3 class="h3">Resharing, on your command</h3>
@@ -72,7 +72,7 @@ const triggers = [
         </p>
       </article>
       <article>
-        <span class="chip"><span class="dot" style="--dot:#5CC8FF"></span>PSS · node shares</span>
+        <span class="chip"><span class="dot" style="--dot:var(--c-public)"></span>PSS · node shares</span>
         <h3 class="h3">Proactive secret sharing for nodes</h3>
         <p>
           Node membership is set per epoch in each cluster’s on-chain registry. When a node is replaced, the cluster re-shares
@@ -81,7 +81,7 @@ const triggers = [
       </article>
     </div>
 
-    <ul class="triggers" role="list" data-reveal-stagger>
+    <ul class="triggers snap-row" role="list" data-reveal-stagger>
       {
         triggers.map((t) => (
           <li>
@@ -145,7 +145,7 @@ const triggers = [
     padding: 16px;
     border-radius: var(--r-md);
     border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, transparent), rgba(3, 8, 6, 0.4));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, transparent), rgb(var(--bg-rgb) / 0.4));
     transform-style: preserve-3d;
   }
   .share-id {
@@ -155,7 +155,7 @@ const triggers = [
     height: 30px;
     border-radius: 9px;
     background: var(--c);
-    color: #04120b;
+    color: var(--on-c);
     font-family: var(--font-mono);
     font-weight: 700;
     box-shadow: 0 0 16px -2px var(--c);
@@ -180,7 +180,7 @@ const triggers = [
     padding: 14px 16px;
     border-radius: var(--r-sm);
     border: 1px solid var(--line);
-    background: rgba(2, 6, 4, 0.7);
+    background: rgb(var(--sunk-rgb) / 0.7);
     font-size: 0.78rem;
     color: var(--text-2);
     align-content: start;
@@ -210,7 +210,7 @@ const triggers = [
     padding: 26px;
     border-radius: var(--r-lg);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.015);
+    background: var(--card);
   }
   .rot-explain .chip {
     justify-self: start;
@@ -231,7 +231,7 @@ const triggers = [
     padding: 20px;
     border-radius: var(--r-md);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.02);
+    background: var(--card);
   }
   .triggers :global(svg) {
     color: var(--brand-400);
@@ -257,7 +257,20 @@ const triggers = [
   }
   @media (max-width: 680px) {
     .share-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    /* Three slices on top, your two shares below. */
+    .share {
+      grid-column: span 2;
+      padding: 12px 10px;
+    }
+    .share:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+    .share-fp {
+      font-size: 0.7rem;
+      letter-spacing: -0.03em;
     }
     .rot-explain,
     .triggers {

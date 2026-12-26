@@ -1,6 +1,7 @@
 ---
 import Logo from './ui/Logo.astro';
 import Icon from './ui/Icon.astro';
+import ThemeSwitch from './ui/ThemeSwitch.astro';
 import { NAV_LINKS, SITE } from '../content/site';
 ---
 
@@ -15,6 +16,11 @@ import { NAV_LINKS, SITE } from '../content/site';
     </nav>
 
     <div class="nav-actions">
+      <div class="nav-theme"><ThemeSwitch /></div>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark theme" data-theme-toggle>
+        <Icon name="sun" size={20} class="for-dark" />
+        <Icon name="moon" size={20} class="for-light" />
+      </button>
       <a class="btn btn-primary btn-sm nav-cta" href={SITE.walletUrl} rel="noopener">
         Launch wallet
         <Icon name="arrow-right" size={16} />
@@ -28,6 +34,7 @@ import { NAV_LINKS, SITE } from '../content/site';
   <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
     <nav aria-label="Mobile">
       {NAV_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+      <div class="menu-theme"><span>Theme</span><ThemeSwitch /></div>
       <a class="btn btn-primary" href={SITE.walletUrl} rel="noopener">Launch wallet <Icon name="arrow-right" size={16} /></a>
     </nav>
   </div>
@@ -45,10 +52,15 @@ import { NAV_LINKS, SITE } from '../content/site';
     border-bottom: 1px solid transparent;
   }
   .nav.is-scrolled {
-    background: rgba(3, 8, 6, 0.72);
+    background: rgb(var(--bg-rgb) / 0.72);
     border-bottom-color: var(--line);
     backdrop-filter: blur(16px) saturate(150%);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
+  }
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .nav-inner {
     height: var(--nav-h);
@@ -63,7 +75,7 @@ import { NAV_LINKS, SITE } from '../content/site';
     padding: 5px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
-    background: rgba(233, 245, 238, 0.03);
+    background: rgb(var(--ink-rgb) / 0.03);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -81,13 +93,37 @@ import { NAV_LINKS, SITE } from '../content/site';
   }
   .nav-links a[aria-current='true'] {
     color: var(--text);
-    background: rgba(61, 220, 151, 0.12);
-    box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.28);
+    background: rgb(var(--green-rgb) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--green-rgb) / 0.28);
   }
   .nav-actions {
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+  .theme-toggle {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: rgb(var(--ink-rgb) / 0.04);
+  }
+  .theme-toggle :global(.for-light),
+  :global([data-theme='light']) .theme-toggle :global(.for-dark) {
+    display: none;
+  }
+  :global([data-theme='light']) .theme-toggle :global(.for-light) {
+    display: block;
+  }
+  .menu-theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4px;
+    font-size: 1.1rem;
   }
   .nav-toggle {
     display: none;
@@ -96,7 +132,7 @@ import { NAV_LINKS, SITE } from '../content/site';
     height: 44px;
     border-radius: 50%;
     border: 1px solid var(--line-strong);
-    background: rgba(233, 245, 238, 0.04);
+    background: rgb(var(--ink-rgb) / 0.04);
   }
   .nav-toggle span {
     position: absolute;
@@ -121,7 +157,7 @@ import { NAV_LINKS, SITE } from '../content/site';
   }
   .mobile-menu {
     border-top: 1px solid var(--line);
-    background: rgba(3, 8, 6, 0.96);
+    background: rgb(var(--bg-rgb) / 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
@@ -140,11 +176,22 @@ import { NAV_LINKS, SITE } from '../content/site';
   }
 
   @media (max-width: 1020px) {
+    /* No blur here, so the bar must be solid. */
+    .nav.is-scrolled,
+    .mobile-menu {
+      background: var(--bg-0);
+    }
     .nav-links {
       display: none;
     }
     .nav-toggle {
       display: inline-block;
+    }
+    .nav-theme {
+      display: none;
+    }
+    .theme-toggle {
+      display: grid;
     }
   }
   @media (max-width: 480px) {
@@ -156,6 +203,23 @@ import { NAV_LINKS, SITE } from '../content/site';
 
 <script>
   import { ScrollTrigger, afterSectionsReady } from '../scripts/motion';
+
+  // Theme controls (the theme itself is applied by public/theme.js).
+  const themeApi = (window as unknown as { saralTheme?: { set(next: string): void } }).saralTheme;
+  const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-set]'));
+  const syncTheme = () => {
+    const choice = document.documentElement.dataset.themeChoice ?? 'dark';
+    themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === choice)));
+  };
+  const setTheme = (next: string) => {
+    themeApi?.set(next);
+    syncTheme();
+  };
+  themeButtons.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet ?? 'dark')));
+  document
+    .querySelector('[data-theme-toggle]')
+    ?.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+  syncTheme();
 
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');

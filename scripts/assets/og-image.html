@@ -140,7 +140,7 @@
       <span class="chip" style="--c: #f2fbf6"><i></i>No seed phrase</span>
     </div>
 
-    <!-- Network: 3 clusters of 5 nodes around Share 1, plus the device -->
+    <!-- Network: 3 clusters (illustrative dots) around Share 1, plus the device -->
     <svg class="net" width="550" height="630" viewBox="0 0 550 630" fill="none" aria-hidden="true">
       <defs>
         <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
@@ -195,8 +195,8 @@
       clusters.forEach((c) => {
         el('circle', { cx: c.x, cy: c.y, r: 80, stroke: c.color, 'stroke-opacity': 0.28, 'stroke-dasharray': '2 6' });
         el('circle', { cx: c.x, cy: c.y, r: 80, fill: c.color, 'fill-opacity': 0.04 });
-        const nodes = Array.from({ length: 5 }, (_, i) => {
-          const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        const nodes = Array.from({ length: 7 }, (_, i) => {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI) / 7;
           return { x: c.x + 54 * Math.cos(a), y: c.y + 54 * Math.sin(a) };
         });
         nodes.forEach((p, i) => nodes.slice(i + 1).forEach((q) => el('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: c.color, 'stroke-opacity': 0.32, 'stroke-width': 1.5 })));

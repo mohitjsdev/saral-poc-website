@@ -3,9 +3,9 @@ import type { ClusterId } from './clusters';
 export type Outcome = 'safe' | 'contained' | 'risk';
 
 export interface ThreatViz {
-  /** Hacked node indexes (0–4) per cluster. */
+  /** Hacked dots in the diagram (see illustration.ts) per cluster. */
   nodes?: Partial<Record<ClusterId, number[]>>;
-  /** Offline node indexes (0–4) per cluster. */
+  /** Offline dots in the diagram (see illustration.ts) per cluster. */
   offline?: Partial<Record<ClusterId, number[]>>;
   login?: boolean;
   device?: boolean;
@@ -62,7 +62,7 @@ export const THREATS: Threat[] = [
       'PSS moves every share to fresh nodes, and old shares stop working.',
     ],
     you: 'Nothing.',
-    viz: { nodes: { foundation: [0, 3], public: [1, 4], private: [0, 2] } },
+    viz: { nodes: { foundation: [0, 3, 5], public: [1, 4, 6], private: [0, 2, 5] } },
   },
   {
     id: 'cluster-falls',
@@ -79,7 +79,7 @@ export const THREATS: Threat[] = [
       'The leaked slice no longer belongs to any wallet.',
     ],
     you: 'Tap “Refresh shares” when the app asks. Your address stays the same.',
-    viz: { nodes: { public: [0, 1, 2, 3, 4] } },
+    viz: { nodes: { public: [0, 1, 2, 3, 4, 5, 6] } },
   },
   {
     id: 'all-nodes',
@@ -95,7 +95,7 @@ export const THREATS: Threat[] = [
       'Even then, Lock A (your factor) holds.',
     ],
     you: 'Nothing can be signed without you.',
-    viz: { nodes: { foundation: [0, 1, 2, 3, 4], public: [0, 1, 2, 3, 4], private: [0, 1, 2, 3, 4] } },
+    viz: { nodes: { foundation: [0, 1, 2, 3, 4, 5, 6], public: [0, 1, 2, 3, 4, 5, 6], private: [0, 1, 2, 3, 4, 5, 6] } },
   },
   {
     id: 'offline',
@@ -111,7 +111,7 @@ export const THREATS: Threat[] = [
       'Your funds stay on-chain under your address while nodes recover. Nothing is lost.',
     ],
     you: 'Nothing.',
-    viz: { offline: { foundation: [1, 4], public: [2], private: [0, 3] } },
+    viz: { offline: { foundation: [1, 4], public: [2], private: [0, 3, 6] } },
   },
   {
     id: 'google',
