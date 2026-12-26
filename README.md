@@ -1,7 +1,7 @@
 # Saral website
 
 The marketing website for Saral, the wallet whose key is never in one place. One long, animated page explains:
-- the 15-node network (3 clusters of 5)
+- the node network (independent clusters, each t-of-n)
 - how the key is split into Share 1, Share 2 and the Backup Factor
 - signing and key rotation
 - every attack scenario and what happens in each
@@ -127,6 +127,7 @@ Full policy: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), section 3.
 - Never write "quantum-proof". Only the threshold secret sharing layer is information-theoretically secure. Post-quantum transport, share envelopes and node signatures are labelled "Building next" until they ship. On-chain ECDSA depends on the blockchain.
 - The coercion scenario is answered honestly: no wallet can stop someone who forces you. Saral lets you rotate shares and revoke factors afterwards.
 - Say "nodes can't take your funds". Do not say "nodes can't freeze your funds": a cluster that goes offline can delay signing.
+- Never show the real node counts or threshold. Write t-of-n, where t is the threshold and n is the number of nodes per cluster. Diagrams are illustrative.
 - No claims about audits, partners, fees or user numbers until they are real.
 
 ## Deploying

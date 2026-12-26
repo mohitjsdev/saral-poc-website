@@ -5,7 +5,7 @@ export const SITE = {
   walletUrl: import.meta.env.PUBLIC_WALLET_URL || 'https://wallet.saral.example',
   title: 'Saral: your crypto key is never in one place',
   description:
-    'Saral is a non-custodial wallet that splits your key between your device and 15 independent nodes across 3 clusters. No seed phrase, no single point of failure, and keys that rotate without changing your address.',
+    'Saral is a non-custodial wallet that splits your key between your device and independent clusters of nodes. No seed phrase, no single point of failure, and keys that rotate without changing your address.',
   themeColor: '#030806',
 };
 
@@ -18,12 +18,13 @@ export const NAV_LINKS = [
   { href: '#faq', label: 'FAQ' },
 ];
 
+/** t = threshold, n = nodes per cluster. The site never shows the real counts. */
 export const HERO_STATS = [
-  { value: 15, suffix: '', label: 'Saral nodes' },
-  { value: 3, suffix: '', label: 'independent clusters' },
-  { value: 3, suffix: '-of-5', label: 'threshold per cluster' },
-  { value: 10, suffix: '', label: 'parties sign together' },
-  { value: 0, suffix: '', label: 'seed phrases' },
+  { value: 't-of-n', label: 'nodes must agree, per cluster' },
+  { value: 'F + P + R', label: 'independent clusters' },
+  { value: 'Zero', label: 'seed phrases' },
+  { value: 'n', label: 'nodes in each cluster' },
+  { value: 't', label: 'threshold to act' },
 ];
 
 export const NETWORKS = ['MST Mainnet', 'Ethereum', 'BNB Smart Chain'];

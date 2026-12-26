@@ -11,7 +11,7 @@ export const QUANTUM_COLUMNS = [
     items: [
       {
         title: 'Threshold secret sharing',
-        body: 'Each cluster splits its slice with Shamir’s scheme (3-of-5). Below the threshold every possible secret is equally likely, so a quantum computer has nothing to calculate.',
+        body: 'Each cluster splits its slice with Shamir’s scheme (t-of-n). Below the threshold every possible secret is equally likely, so a quantum computer has nothing to calculate.',
       },
       {
         title: 'No whole key to harvest',

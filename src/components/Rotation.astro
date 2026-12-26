@@ -66,7 +66,7 @@ const triggers = [
         <span class="chip"><span class="dot"></span>RSS · your shares</span>
         <h3 class="h3">Resharing, on your command</h3>
         <p>
-          When you add or remove a factor, or tap <em>Refresh shares</em>, your browser and the nodes of all three clusters
+          When you add or remove a factor, or tap <em>Refresh shares</em>, your browser and nodes from every cluster
           run a resharing round. Every remaining factor receives a new share of the same key, and the network moves to a
           fresh Share 1. Removed or leaked factors simply stop matching.
         </p>
@@ -300,7 +300,7 @@ const triggers = [
     if (button) button.disabled = true;
     const old = cards.map((c) => c.querySelector('[data-fp]')?.textContent?.trim() ?? '');
     round += 1;
-    addLog(`<span class="ok">●</span> Resharing round ${round}: browser + 9 nodes (3 per cluster)`);
+    addLog(`<span class="ok">●</span> Resharing round ${round}: browser + t nodes per cluster`);
 
     const finish = () => {
       addLog(`<span class="bad">✕</span> Old shares invalid: <s>${old.slice(0, 3).join(' · ')}</s> …`);

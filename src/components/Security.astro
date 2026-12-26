@@ -41,7 +41,7 @@ const first = THREATS[0];
         <span class="lock-ico b"><Icon name="lock" size={20} /></span>
         <div>
           <strong>Lock B · the network share</strong>
-          <p>Your login passing all 3 clusters, or hacking 3+ nodes in <em>every</em> cluster.</p>
+          <p>Your login passing every cluster, or hacking t or more nodes in <em>every</em> cluster.</p>
         </div>
       </div>
       <p class="locks-rule">To move your funds, an attacker must open <strong>both locks</strong>. Watch which one each attack opens.</p>
@@ -92,7 +92,7 @@ const first = THREATS[0];
             }
             <path d="M40 182 H 520" class="bracket"></path>
             <text x="280" y="200" text-anchor="middle" class="viz-small">
-              <tspan class="lbl-long">Share 1 · network share (needs 3+3+3 or your login)</tspan><tspan class="lbl-short">Share 1 · 3+3+3 nodes or your login</tspan>
+              <tspan class="lbl-long">Share 1 · network share (needs t nodes per cluster or your login)</tspan><tspan class="lbl-short">Share 1 · t per cluster or your login</tspan>
             </text>
             {
               items.map((it) => (

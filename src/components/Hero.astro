@@ -12,7 +12,7 @@ import { CLUSTERS } from '../content/clusters';
       {
         CLUSTERS.map((c, i) => (
           <span class="scene-label" data-anchor={`cluster-${i}`} style={`--c:${c.color}`}>
-            <i /> {c.name}{' '}<b>3-of-5</b>
+            <i /> {c.name}{' '}<b>t-of-n</b>
           </span>
         ))
       }
@@ -26,14 +26,14 @@ import { CLUSTERS } from '../content/clusters';
     <div class="hero-copy">
       <p class="hero-pill intro" style="--d:0.05s">
         <span class="chip"><span class="dot"></span>Non-custodial MPC wallet</span>
-        <span class="hero-pill-text">15 nodes · 3 clusters · 0 seed phrases</span>
+        <span class="hero-pill-text">t-of-n nodes · independent clusters · no seed phrase</span>
       </p>
       <h1 class="h1 intro" id="hero-title" style="--d:0.15s">
         Your key is<br /><span class="grad-text">never in one place.</span>
       </h1>
       <p class="lead intro" style="--d:0.28s">
-        Saral splits your wallet key between your device and <strong>15 independent nodes</strong> across{' '}
-        <strong>3 clusters</strong>. Sign in with Google or email. There is no seed phrase to lose, and no server that
+        Saral splits your wallet key between your device and <strong>independent clusters of nodes</strong>, where{' '}
+        <strong>t of n</strong> must agree. Sign in with Google or email. There is no seed phrase to lose, and no server that
         can move your funds.
       </p>
       <div class="hero-ctas intro" style="--d:0.4s">
@@ -50,10 +50,7 @@ import { CLUSTERS } from '../content/clusters';
         HERO_STATS.map((s) => (
           <div>
             <dt>{s.label}</dt>
-            <dd>
-              <span data-count={s.value}>{s.value}</span>
-              {s.suffix}
-            </dd>
+            <dd>{s.value}</dd>
           </div>
         ))
       }
@@ -277,7 +274,11 @@ import { CLUSTERS } from '../content/clusters';
       margin-top: 36px;
     }
     .hero-stats > div {
-      padding: 14px;
+      padding: 14px 12px;
+    }
+    .hero-stats dd {
+      font-size: 1.3rem;
+      white-space: nowrap;
     }
     .hero-ctas .btn {
       flex: 1 1 100%;

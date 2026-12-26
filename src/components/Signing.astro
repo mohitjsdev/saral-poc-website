@@ -3,11 +3,11 @@ import Icon from './ui/Icon.astro';
 import { CLUSTERS } from '../content/clusters';
 
 const signingRows = [
-  { label: 'Login verified', value: 'Foundation 3/5', color: 'var(--c-foundation)' },
-  { label: 'Login verified', value: 'Public 3/5 · Private 3/5', color: 'var(--c-public)' },
+  { label: 'Login verified', value: 'Foundation t-of-n', color: 'var(--c-foundation)' },
+  { label: 'Login verified', value: 'Public + Private t-of-n', color: 'var(--c-public)' },
   { label: 'Share 1 ready', value: 'F + P + R', color: 'var(--c-private)' },
   { label: 'Device share', value: 'unlocked on this device', color: 'var(--c-device)' },
-  { label: 'DKLS23 signing', value: 'browser + 9 nodes', color: 'var(--brand-400)' },
+  { label: 'DKLS23 signing', value: 'browser + t per cluster', color: 'var(--brand-400)' },
 ];
 
 // 9 signer nodes on an arc (3 per cluster) + your device below the centre.
@@ -26,12 +26,12 @@ const signers = Array.from({ length: 9 }, (_, i) => {
     <div class="signing-copy" data-reveal-stagger>
       <span class="eyebrow">Threshold signing</span>
       <h2 class="h2" id="signing-title">
-        10 parties.<br />1 signature.<br /><span class="grad-text">0 keys assembled.</span>
+        Many parties.<br />One signature.<br /><span class="grad-text">Zero keys assembled.</span>
       </h2>
       <p class="lead">
-        When you send, your browser and nine nodes (three from each cluster) run the DKLS23 protocol. Each computes only
-        its part, and together they produce one ordinary signature that every chain accepts. Your browser is party
-        number 10, and every node checks your login before it joins.
+        When you send, your browser and t nodes from each cluster run the DKLS23 protocol. Each computes only
+        its part, and together they produce one ordinary signature that every chain accepts. Your browser is
+        always one of the parties, and every node checks your login before it joins.
       </p>
       <div class="signing-card glass" aria-label="Example: what happens when you send 0.25 MSTC">
         <header>
@@ -58,7 +58,7 @@ const signers = Array.from({ length: 9 }, (_, i) => {
     </div>
 
     <figure class="signing-figure" data-reveal>
-      <svg viewBox="0 0 800 520" role="img" aria-label="Nine nodes and your device combine into one signature">
+      <svg viewBox="0 0 800 520" role="img" aria-label="Nodes from every cluster and your device combine into one signature">
         <defs>
           <radialGradient id="sig-core" cx="50%" cy="50%" r="50%">
             <stop offset="0" stop-color="#3DDC97" stop-opacity="0.55"></stop>
@@ -80,7 +80,7 @@ const signers = Array.from({ length: 9 }, (_, i) => {
           <line x1={cx} y1="452" x2={cx} y2={cy} class="beam"></line>
           <line x1={cx} y1="452" x2={cx} y2={cy} class="pulse"></line>
           <rect x={cx - 18} y="430" width="36" height="58" rx="8" class="device"></rect>
-          <text x={cx} y="510" text-anchor="middle" class="lbl">you · party #10</text>
+          <text x={cx} y="510" text-anchor="middle" class="lbl">your device</text>
         </g>
         <g class="sig-badge">
           <rect x={cx - 74} y={cy - 30} width="148" height="60" rx="18"></rect>
@@ -90,7 +90,7 @@ const signers = Array.from({ length: 9 }, (_, i) => {
         {
           CLUSTERS.map((c, i) => (
             <text x={[150, 400, 650][i]} y={[150, 26, 150][i]} text-anchor="middle" class="lbl" fill={c.color}>
-              {c.name} × 3
+              {c.name} × t
             </text>
           ))
         }

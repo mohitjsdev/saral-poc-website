@@ -71,27 +71,6 @@ function initReveals() {
   });
 }
 
-function initCounters() {
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count || 0);
-    if (prefersReducedMotion || end === 0) {
-      el.textContent = String(end);
-      return;
-    }
-    const state = { v: 0 };
-    el.textContent = '0';
-    gsap.to(state, {
-      v: end,
-      duration: 1.6,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-      onUpdate: () => {
-        el.textContent = String(Math.round(state.v));
-      },
-    });
-  });
-}
-
 /**
  * Run `fn` after every module script on the page has executed (DOMContentLoaded).
  * ScrollTriggers are refreshed in creation order, so triggers that sit below a
@@ -104,7 +83,6 @@ export function afterSectionsReady(fn: () => void) {
 
 afterSectionsReady(() => {
   initReveals();
-  initCounters();
   ScrollTrigger.refresh();
 });
 

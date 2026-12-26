@@ -20,13 +20,13 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
     <div class="q-hero">
       <figure class="shamir glass" data-shamir>
         <figcaption>
-          <span class="mono">Shamir 3-of-5 · illustration</span>
-          <strong data-shamir-title>2 shares: every secret is possible</strong>
+          <span class="mono">Shamir t-of-n · illustration</span>
+          <strong data-shamir-title>Fewer than t shares: every secret is possible</strong>
         </figcaption>
         <svg viewBox="0 0 520 320" role="img" aria-labelledby="shamir-desc">
           <desc id="shamir-desc">
-            A curve passes through two known shares. The secret (where the curve crosses the axis) keeps changing,
-            because with only two of three required shares every secret is equally possible.
+            A curve passes through the known shares. The secret (where the curve crosses the axis) keeps changing,
+            because with fewer than t shares every secret is equally possible.
           </desc>
           <defs>
             <linearGradient id="curve-grad" x1="0" x2="1">
@@ -41,7 +41,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
           <line x1="60" y1="286" x2="505" y2="286" class="axis"></line>
           <text x="66" y="20" class="ax-label">secret</text>
           <text x="500" y="276" text-anchor="end" class="ax-label">share index →</text>
-          {[1, 2, 3].map((n) => <text x={60 + n * 130} y="306" text-anchor="middle" class="ax-label">{n}</text>)}
+          {['…', 't − 1', 't'].map((n, i) => <text x={60 + (i + 1) * 130} y="306" text-anchor="middle" class="ax-label">{n}</text>)}
           <path d="" class="curve" data-curve></path>
           <circle r="9" class="secret" data-secret cx="60" cy="150"></circle>
           <text class="secret-label" data-secret-label x="74" y="150">?</text>
@@ -54,7 +54,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
             With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate,
             for a laptop or a quantum computer.
           </p>
-          <button class="btn btn-ghost btn-sm" type="button" data-shamir-toggle aria-pressed="false">Add a 3rd share</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-shamir-toggle aria-pressed="false">Add share t</button>
         </div>
       </figure>
 
@@ -63,7 +63,7 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
         <h3 class="h3">The part that guards your key pieces is information-theoretically secure.</h3>
         <p>
           Threshold secret sharing doesn’t rely on a hard math problem that a faster computer could one day solve. Below the
-          threshold, the information simply isn’t there. That is why Saral splits every slice 3-of-5 across nodes
+          threshold, the information simply isn’t there. That is why Saral splits every slice <span style="white-space:nowrap">t-of-n</span> across nodes
           that never see each other’s shares.
         </p>
         <p class="honest">
@@ -326,8 +326,8 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       }
       curve?.setAttribute('d', d);
       secretDot?.setAttribute('cy', sy(s).toFixed(1));
-      secretLabel?.setAttribute('y', sy(s).toFixed(1));
-      if (secretLabel) secretLabel.textContent = state.locked ? s.toFixed(1) : '?';
+      secretLabel?.setAttribute('y', (sy(s) + (state.locked ? 24 : 0)).toFixed(1));
+      if (secretLabel) secretLabel.textContent = state.locked ? 'fixed' : '?';
     };
 
     shareEls[0]?.setAttribute('cx', String(sx(1)));
@@ -359,11 +359,11 @@ const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn
       state.locked = locked;
       fig.dataset.locked = String(locked);
       toggle?.setAttribute('aria-pressed', String(locked));
-      if (toggle) toggle.textContent = locked ? 'Remove the 3rd share' : 'Add a 3rd share';
-      if (title) title.textContent = locked ? '3 shares: the secret is fixed' : '2 shares: every secret is possible';
+      if (toggle) toggle.textContent = locked ? 'Remove share t' : 'Add share t';
+      if (title) title.textContent = locked ? 't shares: the secret is fixed' : 'Fewer than t shares: every secret is possible';
       if (text)
         text.textContent = locked
-          ? 'Only with the threshold (3 shares from the same cluster and the same round) is the curve fixed. That is why Saral never lets 3 shares meet in one place.'
+          ? 'Only with the threshold (t shares from the same cluster and the same round) is the curve fixed. That is why Saral never lets t shares meet in one place.'
           : 'With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate, for a laptop or a quantum computer.';
       if (locked) {
         wander?.pause();
